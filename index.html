@@ -69,7 +69,7 @@ details{margin-top:var(--space-4);border-top:1px solid var(--color-border);paddi
 summary{cursor:pointer;color:var(--color-muted)}
 .stage{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);padding:var(--space-4);min-height:0;min-width:0}
 .toolbar{display:flex;gap:var(--space-2);flex-wrap:wrap;justify-content:center}
-#preview{height:calc(100vh - 185px);max-width:100%;border-radius:var(--radius-lg);box-shadow:0 0 0 1px var(--color-border);background:#000}
+#preview{height:calc(100vh - 205px);max-width:100%;border-radius:var(--radius-lg);box-shadow:0 0 0 1px var(--color-border);background:#000}
 .scroll{display:flex;gap:var(--space-2);align-items:center;color:var(--color-muted);font-size:13px;width:min(360px,100%)}
 .markinfo{margin:0;text-align:center}
 .markinfo a{color:var(--color-text)}
@@ -84,7 +84,7 @@ summary{cursor:pointer;color:var(--color-muted)}
 <body>
 <div class="app">
   <aside class="panel">
-    <div class="brand"><h1>Chat Mockup Studio</h1><span>Design chat screens, save pictures, record videos</span></div>
+    <div class="brand"><h1>Chat Mockup Studio</h1><span>Prank studio: make pretend chats, save pictures, record videos</span></div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="messages" aria-selected="true">Messages</button>
       <button class="tab" role="tab" data-tab="look" aria-selected="false">Look</button>
@@ -136,7 +136,7 @@ summary{cursor:pointer;color:var(--color-muted)}
     <canvas id="preview" aria-label="Chat screen preview"></canvas>
     <label class="scroll">Scroll up <input type="range" id="scrollUp" min="0" max="0" value="0"></label>
     <div id="note" role="status" aria-live="polite"></div>
-    <p class="hint markinfo">Every picture and video carries a hidden mark that shows it is a mockup. <a href="check.html">Check a picture or video</a></p>
+    <p class="hint markinfo">Every picture and video carries a hidden mark that shows it is a mockup. <a href="check.html">Check a picture or video</a><br>For harmless pranks and mockups only. You are responsible for how you use it. <a href="https://github.com/imtonyhere/chat-mockup-studio#disclaimer">Disclaimer</a></p>
   </main>
 </div>
 <input type="file" id="imgFile" aria-label="Picture file" accept="image/*" hidden>

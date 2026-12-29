@@ -1,6 +1,7 @@
 # Chat Mockup Studio
 
-Design chat screens for your own app, save them as pictures, and record them as videos.
+A prank studio: make pretend chats for harmless jokes, or design chat screens for your own app.
+Save them as pictures or record them as videos.
 It runs in your browser. There is no server, and nothing you make is uploaded.
 
 - [Open the studio](https://imtonyhere.github.io/chat-mockup-studio/) (`index.html`)
@@ -40,4 +41,19 @@ in the chat another way, keep the original files, and report it to the police or
 
 ## Rules for use
 
-Do not use this studio to deceive, threaten or defame anyone. If you share a changed copy, keep the mark in it.
+- Use it for harmless pranks, and tell the person it was a joke.
+- Do not use it for scams, threats, blackmail, harassment, defamation, false evidence, or to pretend to be a real person
+  or company in order to harm someone.
+- If you share a changed copy, please keep the hidden mark in it.
+
+## Disclaimer
+
+Chat Mockup Studio is a prank and design tool. The chats it makes are not real.
+
+You alone are responsible for what you make with it and how you use it, and for following the laws where you live.
+The studio is provided "as is", without any warranty. As far as the law allows, its makers and contributors are not
+responsible for any harm, loss, damage or legal claim caused by using or misusing it.
+
+## Licence
+
+[MIT](LICENSE). You may use, change and share the code if you keep the copyright and licence text with it.
