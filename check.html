@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Checker</title>
+<style>
+:root{
+  --color-bg:#0b0e10; --color-panel:#12171a; --color-panel-2:#1a2125; --color-border:#283137; --color-border-hover:#3a464d;
+  --color-text:#eef1f2; --color-muted:#9aa4a9; --color-accent:#d64c78; --color-found:#f0a35e;
+  --font-ui:"Segoe UI", Roboto, system-ui, sans-serif;
+  --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --radius-sm:6px; --radius-md:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font:16px/1.5 var(--font-ui)}
+main{max-width:640px;margin:0 auto;padding:var(--space-5) var(--space-4)}
+h1{font-size:26px;margin:0 0 var(--space-2)}
+h2{font-size:18px;margin:var(--space-5) 0 var(--space-2)}
+p{margin:0 0 var(--space-3)}
+.muted{color:var(--color-muted);font-size:14px}
+.drop{display:block;width:100%;padding:var(--space-5) var(--space-4);border:2px dashed var(--color-border);border-radius:var(--radius-md);background:var(--color-panel);color:var(--color-text);font:inherit;text-align:center;cursor:pointer}
+.drop:hover:not(:disabled),.drop.over{border-color:var(--color-accent);background:var(--color-panel-2)}
+.drop:active:not(:disabled){background:var(--color-panel)}
+.drop:disabled{opacity:.6;cursor:progress}
+.drop b{display:block;font-size:18px}
+.drop span{color:var(--color-muted);font-size:14px}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+#result{margin-top:var(--space-4);padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-panel)}
+#result[hidden]{display:none}
+#result h2{margin-top:0}
+#result.found{border-color:var(--color-found)}
+#result.found h2{color:var(--color-found)}
+#result p:last-child{margin:0}
+ul{padding-left:20px;margin:0 0 var(--space-3)}
+a{color:var(--color-text)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Is this chat a mockup?</h1>
+  <p>Chat Mockup Studio puts a hidden mark in every picture and video it makes. This page looks for that mark.</p>
+  <button class="drop" id="drop"><b>Choose a picture or video</b><span>or drop it here, or paste a picture</span></button>
+  <input type="file" id="file" accept="image/*,video/*" aria-label="Picture or video to check" hidden>
+  <p class="muted" style="margin-top:8px">The file stays on your device. Nothing is uploaded.</p>
+  <section id="result" role="status" aria-live="polite" hidden></section>
+  <h2>What the answer means</h2>
+  <ul>
+    <li><b>Mark found:</b> the chat was made with Chat Mockup Studio. It is not a real conversation.</li>
+    <li><b>No mark found:</b> this proves nothing. The chat may come from another tool, or the mark may be lost.</li>
+  </ul>
+  <h2>For the best result</h2>
+  <ul>
+    <li>Use the file you were sent, not a photo of a screen.</li>
+    <li>Use the largest, least cropped copy you can get.</li>
+  </ul>
+  <p class="muted"><a href="index.html">Open Chat Mockup Studio</a></p>
+</main>
+<script>
+'use strict';
+/* Keep markBits and MARK_ACROSS the same in index.html and check.html. */
+const MARK_N = 64, MARK_ACROSS = 120;
+function markBits() {
+  const bits = new Uint8Array(MARK_N * MARK_N); let s = 0x4D4F434B; // "MOCK"
+  for (let i = 0; i < bits.length; i++) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; bits[i] = (s >>> 11) & 1; }
+  return bits;
+}
+
+/* ---------- detector ----------
+   Guess the size of one square, shrink the picture to 2 samples per square, remove the picture itself
+   (keep only faint local differences), stack all repeats on top of each other, and compare with the pattern.
+   The score says how far the best match stands above chance. */
+const F = MARK_N * 2;             // samples per pattern repeat
+const FOUND = 9;                  // score needed to say "found"
+const COS = new Float64Array(F / 2), SIN = new Float64Array(F / 2), REV = new Uint8Array(F);
+for (let i = 0; i < F / 2; i++) { COS[i] = Math.cos(2 * Math.PI * i / F); SIN[i] = Math.sin(2 * Math.PI * i / F); }
+for (let i = 0; i < F; i++) { let r = 0; for (let b = 1, v = i; b < F; b <<= 1, v >>= 1) r = (r << 1) | (v & 1); REV[i] = r; }
+function fft1(re, im, o, st) {
+  for (let i = 0; i < F; i++) { const j = REV[i]; if (j > i) { const a = o + i * st, b = o + j * st; let t = re[a]; re[a] = re[b]; re[b] = t; t = im[a]; im[a] = im[b]; im[b] = t; } }
+  for (let n = 2; n <= F; n <<= 1) {
+    const h = n >> 1, q = F / n;
+    for (let i = 0; i < F; i += n) for (let k = 0; k < h; k++) {
+      const a = o + (i + k) * st, b = a + h * st, c = COS[k * q], s = -SIN[k * q];
+      const xr = re[b] * c - im[b] * s, xi = re[b] * s + im[b] * c;
+      re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+    }
+  }
+}
+function fft2(re, im) { for (let y = 0; y < F; y++) fft1(re, im, y * F, 1); for (let x = 0; x < F; x++) fft1(re, im, x, F); }
+const PAT = (() => {
+  const b = markBits(), re = new Float64Array(F * F), im = new Float64Array(F * F);
+  for (let y = 0; y < F; y++) for (let x = 0; x < F; x++) re[y * F + x] = b[(y >> 1) * MARK_N + (x >> 1)] ? 1 : -1;
+  fft2(re, im); return { re, im };
+})();
+
+const work = document.createElement('canvas'), wctx = work.getContext('2d', { willReadFrequently: true });
+/* spectrum of the stacked repeats for one guess of the square size (in picture pixels) */
+function spectrum(src, cell) {
+  const k = 2 / cell, dw = src.width * k, dh = src.height * k, w = Math.floor(dw), h = Math.floor(dh);
+  if (w < 40 || h < 40) return null;
+  if (work.width < w || work.height < h) { work.width = Math.max(work.width, w); work.height = Math.max(work.height, h); }
+  wctx.imageSmoothingEnabled = true; wctx.imageSmoothingQuality = 'high';
+  wctx.globalCompositeOperation = 'copy'; wctx.drawImage(src, 0, 0, dw, dh);
+  const d = wctx.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+  for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+  // running sums give the average of the 7 x 7 samples around each point
+  const W1 = w + 1, sum = new Float64Array(W1 * (h + 1));
+  for (let y = 0; y < h; y++) { let r = 0; for (let x = 0; x < w; x++) { r += g[y * w + x]; sum[(y + 1) * W1 + x + 1] = sum[y * W1 + x + 1] + r; } }
+  const re = new Float64Array(F * F), im = new Float64Array(F * F), n = new Float64Array(F * F), R = 3, LIM = 5;
+  for (let y = R; y < h - R; y++) for (let x = R; x < w - R; x++) {
+    const m = (sum[(y + R + 1) * W1 + x + R + 1] - sum[(y - R) * W1 + x + R + 1] - sum[(y + R + 1) * W1 + x - R] + sum[(y - R) * W1 + x - R]) / 49;
+    let v = g[y * w + x] - m;
+    if (v > 3 * LIM || v < -3 * LIM) continue;      // edges of text and pictures
+    v = Math.max(-LIM, Math.min(LIM, v));
+    const q = (y % F) * F + x % F; re[q] += v; n[q]++;
+  }
+  for (let i = 0; i < re.length; i++) if (n[i]) re[i] /= Math.sqrt(n[i]);
+  fft2(re, im);
+  for (let i = 0; i < re.length; i++) {
+    const a = re[i], b = im[i], mag = Math.hypot(a, b) || 1, pr = PAT.re[i], pi = PAT.im[i];
+    re[i] = (a * pr + b * pi) / mag; im[i] = (b * pr - a * pi) / mag;
+  }
+  re[0] = im[0] = 0;
+  return { re, im };
+}
+function peak(sp) {
+  const re = sp.re.slice(), im = sp.im.slice(); fft2(re, im);
+  let top = -Infinity, s = 0, q = 0;
+  for (let i = 0; i < re.length; i++) { const v = re[i]; if (v > top) top = v; s += v; q += v * v; }
+  const N = re.length, mean = s / N; return (top - mean) / (Math.sqrt(q / N - mean * mean) || 1);
+}
+/* frames: canvases of the same size; matches from several video frames are added together */
+function scoreAt(frames, cell) {
+  let acc = null;
+  for (const f of frames) {
+    const sp = spectrum(f, cell); if (!sp) return 0;
+    if (!acc) acc = sp; else for (let i = 0; i < acc.re.length; i++) { acc.re[i] += sp.re[i]; acc.im[i] += sp.im[i]; }
+  }
+  return acc ? peak(acc) : 0;
+}
+async function detect(frames, onProgress) {
+  const base = frames[0].width / MARK_ACROSS; let best = { score: 0, cell: 0 };
+  const tryCell = c => { const score = scoreAt(frames, c); if (score > best.score) best = { score, cell: c }; };
+  // whole screen, at any size
+  for (let i = -4; i <= 4; i++) tryCell(base * (1 + i * 0.001));
+  if (best.score >= FOUND) return { found: true, ...best };
+  // cropped, or shown inside a bigger picture
+  const lo = Math.max(1.4, base * 0.3), hi = base * 3.2, steps = Math.max(1, Math.ceil(Math.log(hi / lo) / 0.0025));
+  for (let i = 0; i <= steps; i++) {
+    tryCell(lo * Math.exp(i * 0.0025));
+    if (best.score >= FOUND + 3) break;
+    if (i % 8 === 0) { if (onProgress) onProgress(i / steps); await new Promise(r => setTimeout(r)); }
+  }
+  const c = best.cell; if (c) for (let i = -4; i <= 4; i++) tryCell(c * (1 + i * 0.0005));
+  return { found: best.score >= FOUND, ...best };
+}
+
+/* ---------- reading files ---------- */
+function toCanvas(src, w, h) {
+  const s = Math.min(1, 1600 / w, 4000 / h), cv = document.createElement('canvas');
+  cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+  const c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high';
+  c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(src, 0, 0, cv.width, cv.height); return cv;
+}
+async function framesOf(blob) {
+  if (!/^video\//.test(blob.type)) { const im = await createImageBitmap(blob); return [toCanvas(im, im.width, im.height)]; }
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+  const url = URL.createObjectURL(blob);
+  const wait = (ev, go) => new Promise((ok, bad) => {
+    const t = setTimeout(() => bad(new Error('timeout')), 15000);
+    v.addEventListener(ev, () => { clearTimeout(t); ok(); }, { once: true });
+    v.addEventListener('error', () => { clearTimeout(t); bad(new Error('unreadable')); }, { once: true }); go();
+  });
+  try {
+    await wait('loadeddata', () => { v.src = url; });
+    // recordings made in a browser may not say how long they are until you jump to the end
+    if (!isFinite(v.duration)) await wait('seeked', () => { v.currentTime = 1e7; });
+    const dur = isFinite(v.duration) ? v.duration : v.currentTime, out = [];
+    for (let i = 0; i < 6; i++) { await wait('seeked', () => { v.currentTime = Math.max(0.01, dur * (i + 0.5) / 6); }); out.push(toCanvas(v, v.videoWidth, v.videoHeight)); }
+    return out;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* ---------- page ---------- */
+const drop = document.getElementById('drop'), file = document.getElementById('file'), result = document.getElementById('result');
+let busy = false;
+function show(cls, title, ...lines) {
+  result.hidden = false; result.className = cls; result.textContent = '';
+  const h = document.createElement('h2'); h.textContent = title; result.appendChild(h);
+  lines.forEach(t => { const p = document.createElement('p'); p.textContent = t; result.appendChild(p); });
+}
+async function check(blob) {
+  if (busy || !blob) return;
+  busy = true; drop.disabled = true;
+  const name = blob.name ? blob.name + ': ' : '';
+  show('', 'Checking…', 'This can take up to a minute.');
+  try {
+    await new Promise(r => setTimeout(r, 30));
+    const frames = await framesOf(blob);
+    const r = await detect(frames, p => { result.lastChild.textContent = 'Searching for a cropped or resized mark: ' + Math.round(p * 100) + '%'; });
+    const sc = 'Match score ' + r.score.toFixed(1) + '. A score of ' + FOUND + ' or more counts as found.';
+    if (r.found) show('found', 'Mark found: this is a mockup', name + 'this was made with Chat Mockup Studio. It is not a real conversation.', sc);
+    else show('', 'No mark found', name + 'this does not prove the chat is real. It may come from another tool, or the mark may be lost.', sc);
+  } catch (e) { show('', 'This file could not be read', 'Try another copy, or take a screenshot of it and check that.'); }
+  busy = false; drop.disabled = false;
+}
+drop.onclick = () => { file.value = ''; file.click(); };
+file.onchange = () => check(file.files[0]);
+addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+addEventListener('dragleave', () => drop.classList.remove('over'));
+addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); check(e.dataTransfer.files[0]); });
+addEventListener('paste', e => check([...e.clipboardData.files][0]));
+</script>
+</body>
+</html>

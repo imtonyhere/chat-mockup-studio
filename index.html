@@ -1,0 +1,1418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat Mockup Studio</title>
+<style>
+:root{
+  --color-bg:#0b0e10; --color-panel:#12171a; --color-panel-2:#1a2125; --color-border:#283137;
+  --color-border-hover:#3a464d; --color-text:#eef1f2; --color-muted:#9aa4a9;
+  --color-accent:#d64c78; --color-accent-hover:#e0628a; --color-danger:#e5534b;
+  --font-ui:"Segoe UI", Roboto, system-ui, sans-serif;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px;
+  --radius-sm:6px; --radius-md:10px; --radius-lg:22px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--color-bg);color:var(--color-text);font:14px/1.4 var(--font-ui)}
+.app{display:grid;grid-template-columns:440px 1fr;height:100vh}
+.panel{background:var(--color-panel);border-right:1px solid var(--color-border);display:flex;flex-direction:column;min-height:0}
+.brand{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-border)}
+.brand h1{font-size:16px;margin:0}
+.brand span{color:var(--color-muted);font-size:12px}
+.tabs{display:flex;gap:var(--space-1);padding:var(--space-2);border-bottom:1px solid var(--color-border);flex-wrap:wrap}
+.tab{flex:1;min-width:70px}
+.tab[aria-selected="true"]{background:var(--color-accent);border-color:var(--color-accent);color:#fff}
+.pane{flex:1;overflow:auto;padding:var(--space-4);display:none}
+.pane.active{display:block}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--color-muted);margin:var(--space-5) 0 var(--space-2)}
+h2:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:1fr 170px;align-items:center;gap:var(--space-2);padding:5px 0}
+.row .val{display:flex;gap:var(--space-2);align-items:center}
+.row .val output{min-width:34px;text-align:right;color:var(--color-muted);font-variant-numeric:tabular-nums}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--color-panel-2);border:1px solid var(--color-border);color:var(--color-text);border-radius:var(--radius-sm);padding:6px 8px;font:inherit}
+textarea{resize:vertical;min-height:38px}
+input[type=color]{width:100%;height:32px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-panel-2);padding:2px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--color-accent)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--color-accent);justify-self:end}
+button{background:var(--color-panel-2);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:6px 12px;font:inherit;cursor:pointer;min-height:34px}
+button:hover:not(:disabled){border-color:var(--color-border-hover);background:#212a2f}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--color-accent);border-color:var(--color-accent);color:#fff}
+button.primary:hover:not(:disabled){background:var(--color-accent-hover)}
+button.danger:hover:not(:disabled){border-color:var(--color-danger);color:var(--color-danger)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:1px}
+.addbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--space-3)}
+.addbar button{flex:1 1 30%;font-size:13px}
+.card{background:var(--color-panel-2);border:1px solid var(--color-border);border-left:3px solid #5b6a72;border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);margin-bottom:var(--space-2)}
+.card.out{border-left-color:var(--color-accent)}
+.card.chip{border-left-color:#c9a64a}
+.card-head{display:flex;gap:6px;align-items:center}
+.card-head .num{color:var(--color-muted);font-size:12px;min-width:26px}
+.grip{cursor:grab;padding:6px 4px;border-radius:var(--radius-sm);user-select:none}
+.grip:hover{background:#2a3338;color:var(--color-text)}
+.card.dragging{opacity:.4}
+.card.dropping{box-shadow:0 -3px 0 var(--color-accent)}
+.card.flash{box-shadow:0 0 0 2px var(--color-accent)}
+#preview{cursor:grab;touch-action:none}
+.card-head select{flex:1}
+.iconbtn{padding:0;width:32px;min-height:32px;display:grid;place-items:center;flex:none}
+.iconbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mrow{display:grid;grid-template-columns:96px 1fr;gap:var(--space-2);align-items:center;margin-top:6px}
+.mrow > span{color:var(--color-muted);font-size:13px}
+.mrow .pair{display:flex;gap:6px;align-items:center}
+.imgbox{display:flex;gap:6px;flex-wrap:wrap}
+.imgbox button{flex:1;font-size:12px;padding:4px 8px}
+.hint{color:var(--color-muted);font-size:12px;margin:6px 0}
+details{margin-top:var(--space-4);border-top:1px solid var(--color-border);padding-top:var(--space-3)}
+summary{cursor:pointer;color:var(--color-muted)}
+.stage{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);padding:var(--space-4);min-height:0;min-width:0}
+.toolbar{display:flex;gap:var(--space-2);flex-wrap:wrap;justify-content:center}
+#preview{height:calc(100vh - 185px);max-width:100%;border-radius:var(--radius-lg);box-shadow:0 0 0 1px var(--color-border);background:#000}
+.scroll{display:flex;gap:var(--space-2);align-items:center;color:var(--color-muted);font-size:13px;width:min(360px,100%)}
+.markinfo{margin:0;text-align:center}
+.markinfo a{color:var(--color-text)}
+#note{min-height:20px;color:var(--color-muted);font-size:13px;text-align:center}
+#note.err{color:var(--color-danger)}
+.rec-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--color-danger);margin-right:6px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.rec-dot{animation:none}button:active:not(:disabled){transform:none}}
+@media (max-width:900px){.app{grid-template-columns:1fr;height:auto}.panel{max-height:60vh}#preview{height:auto;width:100%;max-width:400px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel">
+    <div class="brand"><h1>Chat Mockup Studio</h1><span>Design chat screens, save pictures, record videos</span></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="messages" aria-selected="true">Messages</button>
+      <button class="tab" role="tab" data-tab="look" aria-selected="false">Look</button>
+      <button class="tab" role="tab" data-tab="top" aria-selected="false">Top bar</button>
+      <button class="tab" role="tab" data-tab="bottom" aria-selected="false">Bottom bar</button>
+      <button class="tab" role="tab" data-tab="export" aria-selected="false">Export</button>
+    </div>
+    <section class="pane active" id="pane-messages" role="tabpanel">
+      <div class="addbar">
+        <button data-add="in">+ Received</button>
+        <button data-add="out">+ Sent</button>
+        <button data-add="date">+ Date chip</button>
+        <button data-add="notice">+ Notice</button>
+        <button data-add="video">+ Video</button>
+        <button data-add="photo">+ Photo / file</button>
+        <button data-add="deleted">+ Deleted</button>
+      </div>
+      <div id="msgList"></div>
+      <details>
+        <summary>Add many messages at once</summary>
+        <p class="hint">One message per line. Start a line with <b>&gt;</b> for a sent message, <b>#</b> for a date chip. Any other line is a received message.</p>
+        <textarea id="bulkText" rows="6" aria-label="Messages to add, one per line" placeholder="hey&#10;&gt; hi! how are you?&#10;# Today&#10;good, you?"></textarea>
+        <p><button id="bulkAdd">Add these lines</button></p>
+      </details>
+    </section>
+    <section class="pane" id="pane-look" role="tabpanel"></section>
+    <section class="pane" id="pane-top" role="tabpanel"></section>
+    <section class="pane" id="pane-bottom" role="tabpanel"></section>
+    <section class="pane" id="pane-export" role="tabpanel">
+      <div id="exportForm"></div>
+      <h2>Project</h2>
+      <p class="hint">Your work saves itself in this browser. Use these to keep a copy or move it to another computer.</p>
+      <div class="addbar">
+        <button id="projSave">Save project file</button>
+        <button id="projLoad">Open project file</button>
+        <button id="projReset" class="danger">Start over</button>
+      </div>
+      <input type="file" id="projFile" aria-label="Project file" accept=".json,application/json" hidden>
+    </section>
+  </aside>
+  <main class="stage">
+    <div class="toolbar">
+      <button id="btnPng" class="primary">Save PNG</button>
+      <button id="btnZip" class="primary">Save all screens (ZIP)</button>
+      <button id="btnPlay">Play</button>
+      <button id="btnRec">Record video</button>
+      <button id="btnStop" disabled>Stop</button>
+    </div>
+    <canvas id="preview" aria-label="Chat screen preview"></canvas>
+    <label class="scroll">Scroll up <input type="range" id="scrollUp" min="0" max="0" value="0"></label>
+    <div id="note" role="status" aria-live="polite"></div>
+    <p class="hint markinfo">Every picture and video carries a hidden mark that shows it is a mockup. <a href="check.html">Check a picture or video</a></p>
+  </main>
+</div>
+<input type="file" id="imgFile" aria-label="Picture file" accept="image/*" hidden>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const FONTS = {
+  roboto: 'Roboto, "Segoe UI", Arial, sans-serif',
+  system: 'system-ui, "Segoe UI", Roboto, Arial, sans-serif',
+  segoe: '"Segoe UI", Arial, sans-serif',
+  arial: 'Arial, Helvetica, sans-serif',
+  verdana: 'Verdana, Geneva, sans-serif',
+  georgia: 'Georgia, serif'
+};
+const BUBBLE_TYPES = ['text', 'deleted', 'video', 'photo', 'typing'];
+
+/* ---------- default project ---------- */
+function defaults() {
+  return {
+    canvas: { w: 360, h: 780, scale: 2 },
+    export: { preset: '720x1560', format: 'png', quality: 92 },
+    theme: {
+      screen: '#090b0d', header: '#080a0c', headerText: '#f4f5f6', headerSub: '#aeb4b8', headerIcon: '#f3f3f3',
+      statusText: '#ffffff', avatarBg: '#073b39', avatarFg: '#9adbd3',
+      incoming: '#1e2326', outgoing: '#75102f', textIn: '#f4f5f6', textOut: '#f4f5f6',
+      metaIn: '#aeb4b8', metaOut: '#d9b3c0', tickRead: '#8db7ff', tickOther: '#d9b3c0',
+      sender: '#f0a35e', deletedText: '#aeb4b8', mediaBg: '#0d1217', mediaText: '#ffffff',
+      reactionBg: '#20272b',
+      chipBg: '#101619', chipText: '#b9c0c4', noticeBg: '#101619', noticeText: '#f0ce78',
+      composerBg: '#20272b', composerIcon: '#aeb7bc', placeholder: '#9ba3a8', composerText: '#f4f5f6', caret: '#d64c78',
+      accent: '#d64c78', accentIcon: '#ffffff', scrollBtnBg: '#20272b', scrollBtnIcon: '#aeb7bc',
+      radius: 19, tail: 'top', fontSize: 15, font: 'roboto', bubbleMax: 78,
+      wallMode: 'image', wallImage: 'default', wallColor: '#e8622c', wallDim: 0,
+      statusCharge: '#5bd16e', kbBg: '#1b1f22', kbKey: '#2e3337', kbKeySpecial: '#3b4146', kbKeyPress: '#545b61', kbText: '#e8eaed', kbEnter: '#d64c78'
+    },
+    status: { show: true, time: '01:05', battery: 43, charging: false, wifi: true, wifiBars: 3, signal: true, signalBars: 4, net: 'none' },
+    header: { name: 'Mock', subtitle: '', avatar: '', initials: '', back: true, video: true, call: true, menu: true },
+    composer: { placeholder: 'Message', sticker: true, attach: true, camera: true, caret: true, scrollBtn: true, kbPicture: false },
+    play: { startShown: 3, speed: 1, typing: true, typingText: 'typing…', typeOut: true, keyboard: true, kbStay: true, sound: true, volume: 60, hear: true, sendSound: true, receiveSound: true, cps: 14, typeSpeed: 6, humanRhythm: true, mistakes: true, mistakeRate: 6, endHold: 1.5, format: 'auto' },
+    view: { scrollUp: 0 },
+    messages: [
+      { type: 'date', text: 'March 24, 2026' },
+      { type: 'notice', text: 'Messages and calls in this chat are private to the people in it.', link: 'Learn more', lock: true },
+      { type: 'date', text: 'Yesterday' },
+      { type: 'text', side: 'in', text: 'hi', time: '22:48' },
+      { type: 'text', side: 'out', text: 'Yea whatsup', time: '22:48', status: 'read' },
+      { type: 'deleted', side: 'in', text: 'This message was deleted', time: '22:48' },
+      { type: 'text', side: 'out', text: 'Mm', time: '22:48', status: 'read' },
+      { type: 'video', side: 'in', size: '5.0 MB', time: '22:49', h: 380, w: 250, thumb: '', blur: true },
+      { type: 'photo', side: 'in', size: '110 kB', time: '22:50', h: 300, w: 250, thumb: '', blur: true }
+    ]
+  };
+}
+function isObj(v) { return v && typeof v === 'object' && !Array.isArray(v); }
+function merge(def, obj) {
+  const out = {};
+  for (const k of Object.keys(def)) {
+    if (isObj(def[k])) out[k] = merge(def[k], isObj(obj && obj[k]) ? obj[k] : {});
+    else if (obj && obj[k] !== undefined) out[k] = obj[k];
+    else out[k] = def[k];
+  }
+  return out;
+}
+const STORE = 'chatMockupStudio.v1';
+let S;
+try { S = merge(defaults(), JSON.parse(localStorage.getItem(STORE) || 'null') || {}); } catch (e) { S = defaults(); }
+
+/* ---------- icons (24x24 line icons) ---------- */
+const ICONS = {
+  back: ['M19 12H5', 'm12 19-7-7 7-7'],
+  video: ['m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 10.5', 'M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z'],
+  phone: ['M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z'],
+  smile: ['M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z', 'M8 14s1.5 2 4 2 4-2 4-2', 'M9 9h.01', 'M15 9h.01'],
+  clip: ['m21.4 11.1-9.2 9.1a6 6 0 0 1-8.4-8.4l8.5-8.6a4 4 0 0 1 5.7 5.7l-8.6 8.5a2 2 0 0 1-2.8-2.8l8.5-8.5'],
+  camera: ['M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z', 'M15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'],
+  mic: ['M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z', 'M19 10v2a7 7 0 0 1-14 0v-2', 'M12 19v3'],
+  send: ['M22 2 11 13', 'M22 2 15 22l-4-9-9-4z'],
+  download: ['M12 3v12', 'm7 10 5 5 5-5', 'M4 20h16'],
+  ban: ['M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z', 'm4.9 4.9 14.2 14.2'],
+  chevrons: ['m7 6 5 5 5-5', 'm7 13 5 5 5-5'],
+  lock: ['M7 11h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z', 'M8 11V7a4 4 0 0 1 8 0v4'],
+  check: ['M20 6 9 17l-5-5'],
+  shift: ['M12 4 4 13h4v7h8v-7h4z'],
+  backspace: ['M21 5H8l-6 7 6 7h13a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z', 'm16 9-6 6', 'm10 9 6 6'],
+  enter: ['M20 5v7a2 2 0 0 1-2 2H5', 'm9 10-4 4 4 4'],
+  up: ['m18 15-6-6-6 6'], down: ['m6 9 6 6 6-6'],
+  copy: ['M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z', 'M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2'],
+  trash: ['M3 6h18', 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6', 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2']
+};
+const PATHS = {};
+for (const k in ICONS) PATHS[k] = ICONS[k].map(d => new Path2D(d));
+function svgIcon(name) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name].map(d => '<path d="' + d + '"/>').join('') + '</svg>'; }
+function icon(ctx, name, x, y, size, color, lw = 2) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(size / 24, size / 24);
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  PATHS[name].forEach(p => ctx.stroke(p)); ctx.restore();
+}
+
+/* ---------- canvas helpers ---------- */
+const canvas = $('#preview');
+const ctx = canvas.getContext('2d');
+function font(T, size, weight = '400', style = 'normal') { return `${style} ${weight} ${size}px ${FONTS[T.font] || FONTS.system}`; }
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, Array.isArray(r) ? r : Math.min(r, h / 2, w / 2)); }
+const imgCache = new Map();
+/* built-in wallpaper: warm plaster wall with leaves, drawn once in code */
+function makeDefaultWallpaper() {
+  const W = 720, H = 1400, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#f0702f'); g.addColorStop(0.5, '#e8622c'); g.addColorStop(1, '#d9541f');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 40; i++) {
+    const x = rnd() * W, y = rnd() * H, r = 60 + rnd() * 220, light = rnd() > 0.5;
+    const rg = c.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, light ? 'rgba(255,190,120,0.10)' : 'rgba(120,30,0,0.10)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = rg; c.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  c.strokeStyle = 'rgba(110,35,5,0.25)'; c.lineWidth = 1.2;
+  for (let i = 0; i < 70; i++) { const x = rnd() * W, y = rnd() * H * 0.8; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rnd() - 0.5) * 18, y + rnd() * 26); c.stroke(); }
+  const greens = ['#2f5a1f', '#3d6e27', '#4f7f2e', '#26491a', '#5d8a35'];
+  for (let i = 0; i < 34; i++) {
+    const bx = rnd() * W, len = 260 + rnd() * 480, lean = (rnd() - 0.5) * 520, w = 26 + rnd() * 40;
+    const tipX = bx + lean, tipY = H - len;
+    const lg = c.createLinearGradient(bx, H, tipX, tipY);
+    const col = greens[Math.floor(rnd() * greens.length)];
+    lg.addColorStop(0, '#1b3411'); lg.addColorStop(0.6, col); lg.addColorStop(1, '#8fae55');
+    c.fillStyle = lg; c.beginPath();
+    c.moveTo(bx - w / 2, H + 10);
+    c.quadraticCurveTo(bx + lean * 0.2 - w, H - len * 0.6, tipX, tipY);
+    c.quadraticCurveTo(bx + lean * 0.3 + w, H - len * 0.55, bx + w / 2, H + 10);
+    c.closePath(); c.fill();
+  }
+  const id = c.getImageData(0, 0, W, H), d = id.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 22; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  c.putImageData(id, 0, 0);
+  return cv.toDataURL('image/jpeg', 0.9);
+}
+let DEFAULT_WALL = null;
+function getImg(src) {
+  if (src === 'default') src = DEFAULT_WALL || (DEFAULT_WALL = makeDefaultWallpaper());
+  if (!src) return null;
+  let im = imgCache.get(src);
+  if (!im) { im = new Image(); im.onload = () => requestDraw(); im.src = src; imgCache.set(src, im); }
+  return im.complete && im.naturalWidth ? im : null;
+}
+function drawCover(c, im, x, y, w, h) {
+  const s = Math.max(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+  c.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+function fit(c, text, maxW) {
+  text = String(text ?? '');
+  if (c.measureText(text).width <= maxW) return text;
+  let chars = [...text];
+  while (chars.length && c.measureText(chars.join('') + '…').width > maxW) chars.pop();
+  return chars.join('') + '…';
+}
+function wrapText(c, text, maxW) {
+  const lines = [];
+  for (const para of String(text ?? '').split('\n')) {
+    let line = '';
+    for (const word of para.split(' ')) {
+      const test = line ? line + ' ' + word : word;
+      if (c.measureText(test).width <= maxW) { line = test; continue; }
+      if (line) lines.push(line);
+      let chars = [...word];
+      while (chars.length > 1 && c.measureText(chars.join('')).width > maxW) {
+        let n = chars.length;
+        while (n > 1 && c.measureText(chars.slice(0, n).join('')).width > maxW) n--;
+        lines.push(chars.slice(0, n).join('')); chars = chars.slice(n);
+      }
+      line = chars.join('');
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+function wrapRich(c, segs, maxW, firstIndent) {
+  const toks = [];
+  segs.forEach(s => String(s.text || '').split(/\s+/).filter(Boolean).forEach(w => toks.push({ w, font: s.font, color: s.color })));
+  const lines = []; let cur = [], curW = 0;
+  for (const t of toks) {
+    c.font = t.font; t.width = c.measureText(t.w).width; t.space = c.measureText(' ').width;
+    const lim = maxW - (lines.length === 0 ? firstIndent : 0);
+    if (cur.length && curW + t.space + t.width > lim) { lines.push({ toks: cur, w: curW }); cur = []; curW = 0; }
+    curW += (cur.length ? t.space : 0) + t.width; cur.push(t);
+  }
+  if (cur.length || !lines.length) lines.push({ toks: cur, w: curW });
+  return lines;
+}
+
+/* ---------- layout ---------- */
+function sideOf(m) { return m && m.side === 'out' ? 'out' : 'in'; }
+function isBubble(m) { return !!m && BUBBLE_TYPES.includes(m.type); }
+function metaText(m) { return (m.edited ? 'edited  ' : '') + (m.time || ''); }
+function hasTicks(m) { return sideOf(m) === 'out' && m.status && m.status !== 'none'; }
+
+function layout(c, count, typing) {
+  const T = S.theme, W = +S.canvas.w, fs = +T.fontSize;
+  const maxB = Math.round(W * T.bubbleMax / 100), padX = 12, lh = Math.round(fs * 1.33), metaFs = Math.max(9, Math.round(fs * 0.7));
+  const msgs = S.messages.slice(0, count);
+  if (typing) msgs.push({ type: 'typing', side: 'in' });
+  return msgs.map((m, i) => {
+    const L = { m, idx: i, bubble: isBubble(m) };
+    const prev = msgs[i - 1], next = msgs[i + 1];
+    if (L.bubble) {
+      L.side = sideOf(m);
+      const samePrev = isBubble(prev) && sideOf(prev) === L.side;
+      const sameNext = isBubble(next) && sideOf(next) === L.side;
+      L.gap = i === 0 ? 0 : (samePrev ? 3 : 10);
+      L.tail = T.tail === 'top' ? !samePrev : T.tail === 'bottom' ? !sameNext : false;
+    } else L.gap = i === 0 ? 0 : 10;
+
+    if (m.type === 'date') {
+      c.font = font(T, fs - 3, '600'); L.w = c.measureText(m.text || '').width + 26; L.h = fs + 13;
+    } else if (m.type === 'notice') {
+      const nfs = fs - 3, maxW = W - 80;
+      L.nfs = nfs; L.nlh = Math.round(nfs * 1.4); L.indent = m.lock ? 14 : 0;
+      L.lines = wrapRich(c, [
+        { text: m.text, font: font(T, nfs), color: T.noticeText },
+        { text: m.link, font: font(T, nfs, '700'), color: T.noticeText }
+      ], maxW, L.indent);
+      L.w = Math.max(...L.lines.map((l, k) => l.w + (k === 0 ? L.indent : 0))) + 26;
+      L.h = L.lines.length * L.nlh + 16;
+    } else if (m.type === 'typing') {
+      L.w = 66; L.bh = 38; L.h = 38;
+    } else if (m.type === 'video' || m.type === 'photo') {
+      L.w = Math.min(+m.w || 250, maxB); L.bh = +m.h || 300;
+      L.h = L.bh + (m.reaction ? 16 : 0);
+    } else {
+      const deleted = m.type === 'deleted';
+      const iconW = deleted ? 24 : 0, inner = maxB - 2 * padX;
+      c.font = font(T, fs, '400', deleted ? 'italic' : 'normal');
+      const lines = wrapText(c, m.text, inner - iconW);
+      const lws = lines.map(l => c.measureText(l).width + iconW);
+      let senderW = 0, senderH = 0;
+      if (m.sender && L.side === 'in') { c.font = font(T, fs - 2, '600'); senderW = c.measureText(m.sender).width; senderH = fs + 3; }
+      c.font = font(T, metaFs);
+      const metaW = c.measureText(metaText(m)).width + (hasTicks(m) ? 20 : 0);
+      const last = lws[lws.length - 1];
+      let contentW = Math.max(...lws), bh = 8 + senderH + lines.length * lh + 7;
+      if (last + 10 + metaW <= inner) { contentW = Math.max(contentW, last + 10 + metaW); }
+      else { bh += metaFs + 4; contentW = Math.max(contentW, metaW); }
+      contentW = Math.min(Math.max(contentW, senderW), inner);
+      Object.assign(L, { lines, lh, metaFs, senderH, iconW, padX });
+      L.w = Math.ceil(contentW + 2 * padX); L.bh = bh; L.h = bh + (m.reaction ? 16 : 0);
+    }
+    L.metaFs = metaFs;
+    return L;
+  });
+}
+
+/* ---------- drawing ---------- */
+function bubblePath(c, x, y, w, h, side, tail) {
+  const T = S.theme, r = Math.min(+T.radius, h / 2, w / 2);
+  const rad = [r, r, r, r]; // tl tr br bl
+  if (tail && T.tail === 'top') rad[side === 'in' ? 0 : 1] = 0;
+  if (tail && T.tail === 'bottom') rad[side === 'in' ? 3 : 2] = Math.min(4, r);
+  c.beginPath(); c.roundRect(x, y, w, h, rad);
+  if (tail && T.tail === 'top') {
+    if (side === 'in') { c.moveTo(x + 2, y); c.lineTo(x + 2, y + 13); c.lineTo(x - 8.5, y + 2); c.quadraticCurveTo(x - 9.5, y + 0.3, x - 7.5, y); c.closePath(); }
+    else { c.moveTo(x + w - 2, y); c.lineTo(x + w + 7.5, y); c.quadraticCurveTo(x + w + 9.5, y + 0.3, x + w + 8.5, y + 2); c.lineTo(x + w - 2, y + 13); c.closePath(); }
+  }
+}
+function drawTicks(c, x, y, status, color) {
+  c.save(); c.strokeStyle = color; c.lineWidth = 3; c.lineCap = 'round'; c.lineJoin = 'round';
+  const one = dx => { c.save(); c.translate(x + dx, y); c.scale(0.6, 0.6); c.stroke(PATHS.check[0]); c.restore(); };
+  if (status === 'sent') one(3); else { one(0); one(5); }
+  c.restore();
+}
+function drawMeta(c, m, rightX, baseline, color, fs) {
+  const T = S.theme; let cx = rightX;
+  if (hasTicks(m)) { drawTicks(c, cx - 17, baseline - 10, m.status, m.status === 'read' ? T.tickRead : T.tickOther); cx -= 20; }
+  c.font = font(T, fs); c.fillStyle = color; c.textAlign = 'right'; c.textBaseline = 'alphabetic';
+  c.fillText(metaText(m), cx, baseline); c.textAlign = 'left';
+}
+function drawReaction(c, L, x, y) {
+  const T = S.theme, m = L.m; if (!m.reaction) return;
+  c.font = font(T, +T.fontSize - 2); const tw = c.measureText(m.reaction).width, pw = tw + 14, ph = 24;
+  const px = L.side === 'in' ? x + 10 : x + L.w - 10 - pw, py = y + L.bh - 6;
+  c.fillStyle = T.reactionBg; rr(c, px, py, pw, ph, 12); c.fill();
+  c.lineWidth = 2; c.strokeStyle = T.screen; c.stroke();
+  c.fillStyle = T.textIn; c.textBaseline = 'middle'; c.fillText(m.reaction, px + 7, py + ph / 2 + 1); c.textBaseline = 'alphabetic';
+}
+function blobs(c, x, y, w, h, seed) {
+  let s = seed * 9301 + 49297;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 5; i++) {
+    const bx = x + rnd() * w, by = y + rnd() * h * 0.6, br = 18 + rnd() * 30;
+    const g = c.createRadialGradient(bx, by, 0, bx, by, br);
+    g.addColorStop(0, 'rgba(255,255,255,0.07)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(bx - br, by - br, br * 2, br * 2);
+  }
+}
+function drawItem(c, L, y, now) {
+  const T = S.theme, W = +S.canvas.w, m = L.m, fs = +T.fontSize;
+  if (m.type === 'date') {
+    const x = (W - L.w) / 2; c.fillStyle = T.chipBg; rr(c, x, y, L.w, L.h, 9); c.fill();
+    c.fillStyle = T.chipText; c.font = font(T, fs - 3, '600'); c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(m.text || '', W / 2, y + L.h / 2 + 0.5); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; return;
+  }
+  if (m.type === 'notice') {
+    const x = (W - L.w) / 2; c.fillStyle = T.noticeBg; rr(c, x, y, L.w, L.h, 9); c.fill();
+    c.textBaseline = 'middle';
+    L.lines.forEach((ln, k) => {
+      const ind = k === 0 ? L.indent : 0; let lx = W / 2 - (ln.w + ind) / 2; const ly = y + 8 + k * L.nlh + L.nlh / 2;
+      if (ind) { c.save(); c.fillStyle = T.noticeText; icon(c, 'lock', lx, ly - 6, 11, T.noticeText, 3); c.restore(); lx += ind; }
+      ln.toks.forEach((t, j) => { c.font = t.font; c.fillStyle = t.color; if (j) lx += t.space; c.fillText(t.w, lx, ly); lx += t.width; });
+    });
+    c.textBaseline = 'alphabetic'; return;
+  }
+  const side = L.side, x = side === 'in' ? 16 : W - 16 - L.w;
+  const fill = side === 'in' ? T.incoming : T.outgoing;
+  if (m.type === 'typing') {
+    bubblePath(c, x, y, L.w, L.bh, side, L.tail); c.fillStyle = fill; c.fill();
+    for (let i = 0; i < 3; i++) {
+      const ph = (now / 420 - i * 0.18) % 1.2, a = ph < 0.6 ? 0.35 + 0.65 * Math.sin(ph / 0.6 * Math.PI) : 0.35;
+      c.globalAlpha *= 1; c.fillStyle = T.metaIn; c.save(); c.globalAlpha = c.globalAlpha * a;
+      c.beginPath(); c.arc(x + 21 + i * 12, y + L.bh / 2, 3.6, 0, Math.PI * 2); c.fill(); c.restore();
+    }
+    return;
+  }
+  if (m.type === 'video' || m.type === 'photo') {
+    const w = L.w, h = L.bh;
+    c.save(); bubblePath(c, x, y, w, h, side, L.tail); c.fillStyle = T.mediaBg; c.fill(); c.clip();
+    const im = getImg(m.thumb);
+    if (im) { if (m.blur) c.filter = 'blur(14px)'; drawCover(c, im, x - 20, y - 20, w + 40, h + 40); c.filter = 'none'; if (m.blur) { c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(x, y, w, h); } }
+    else { const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, 'rgba(255,255,255,0.03)'); g.addColorStop(1, 'rgba(0,0,0,0.25)'); c.fillStyle = g; c.fillRect(x, y, w, h); blobs(c, x, y, w, h, L.idx + 3); }
+    const g2 = c.createLinearGradient(0, y + h - 70, 0, y + h); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,0.55)');
+    c.fillStyle = g2; c.fillRect(x, y + h - 70, w, 70);
+    c.restore();
+    const cx = x + w / 2, cy = y + h / 2;
+    c.font = font(T, fs - 3);
+    if (m.type === 'video') {
+      c.fillStyle = 'rgba(5,6,7,0.85)'; c.beginPath(); c.arc(cx, cy, 30, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 1; c.stroke();
+      c.fillStyle = T.mediaText; c.beginPath(); c.moveTo(cx - 9, cy - 13); c.lineTo(cx + 14, cy); c.lineTo(cx - 9, cy + 13); c.closePath(); c.lineJoin = 'round'; c.fill();
+      if (m.size) {
+        const tw = c.measureText(m.size).width, pw = tw + 44, ph = 32, px = x + 10, py = y + h - ph - 10;
+        c.fillStyle = 'rgba(5,7,9,0.6)'; rr(c, px, py, pw, ph, 16); c.fill();
+        icon(c, 'download', px + 11, py + 7, 18, T.mediaText, 2.4);
+        c.fillStyle = T.mediaText; c.textBaseline = 'middle'; c.fillText(m.size, px + 36, py + ph / 2 + 1); c.textBaseline = 'alphabetic';
+      }
+    } else if (m.size) {
+      const tw = c.measureText(m.size).width, pw = tw + 58, ph = 44, px = cx - pw / 2, py = cy - ph / 2;
+      c.fillStyle = 'rgba(5,7,9,0.85)'; rr(c, px, py, pw, ph, 22); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.08)'; c.lineWidth = 1; c.stroke();
+      icon(c, 'download', px + 16, py + 12, 20, T.mediaText, 2.4);
+      c.fillStyle = T.mediaText; c.textBaseline = 'middle'; c.fillText(m.size, px + 44, py + ph / 2 + 1); c.textBaseline = 'alphabetic';
+    }
+    drawMeta(c, m, x + w - 14, y + h - 14, T.mediaText, L.metaFs);
+    drawReaction(c, L, x, y);
+    return;
+  }
+  // text and deleted
+  bubblePath(c, x, y, L.w, L.bh, side, L.tail); c.fillStyle = fill; c.fill();
+  const deleted = m.type === 'deleted';
+  let ty = y + 8;
+  if (L.senderH) { c.font = font(T, fs - 2, '600'); c.fillStyle = T.sender; c.textBaseline = 'top'; c.fillText(fit(c, m.sender, L.w - 2 * L.padX), x + L.padX, ty); ty += L.senderH; }
+  c.font = font(T, fs, '400', deleted ? 'italic' : 'normal');
+  c.fillStyle = deleted ? T.deletedText : (side === 'in' ? T.textIn : T.textOut);
+  c.textBaseline = 'top';
+  if (deleted) icon(c, 'ban', x + L.padX - 1, ty + (L.lh - 19) / 2, 19, T.deletedText, 2);
+  L.lines.forEach((ln, k) => c.fillText(ln, x + L.padX + L.iconW, ty + k * L.lh + (L.lh - fs) / 2));
+  c.textBaseline = 'alphabetic';
+  drawMeta(c, m, x + L.w - L.padX, y + L.bh - 7, side === 'in' ? T.metaIn : T.metaOut, L.metaFs);
+  drawReaction(c, L, x, y);
+}
+function drawStatus(c, h) {
+  const T = S.theme, W = +S.canvas.w, st = S.status;
+  c.fillStyle = T.header; c.fillRect(0, 0, W, h);
+  c.fillStyle = T.statusText; c.font = font(T, 13, '600'); c.textBaseline = 'middle';
+  c.fillText(st.time || '', 16, h / 2 + 1);
+  let rx = W - 14; const cy = h / 2 + 1;
+  const bw = 25, bh = 13, bx = rx - bw, by = cy - bh / 2, lvl = Math.max(0, Math.min(100, +st.battery || 0));
+  const fillCol = st.charging ? T.statusCharge : T.statusText;
+  c.save(); c.globalAlpha = 0.4; c.fillStyle = T.statusText; rr(c, bx, by, bw, bh, 4); c.fill(); c.restore();
+  c.save(); rr(c, bx, by, bw, bh, 4); c.clip(); c.fillStyle = fillCol; c.fillRect(bx, by, bw * lvl / 100, bh); c.restore();
+  c.font = font(T, 9, '700'); c.textAlign = 'center'; c.fillStyle = T.header; c.fillText(String(lvl), bx + bw / 2, cy + 0.5); c.textAlign = 'left';
+  rx = bx - 6;
+  if (st.charging) {
+    const lx = rx - 7, ty = cy - 6.5; c.fillStyle = T.statusText; c.beginPath();
+    c.moveTo(lx + 4.5, ty); c.lineTo(lx, ty + 7.5); c.lineTo(lx + 3, ty + 7.5); c.lineTo(lx + 2, ty + 13); c.lineTo(lx + 7, ty + 5); c.lineTo(lx + 4, ty + 5); c.lineTo(lx + 5.5, ty); c.closePath(); c.fill();
+    rx -= 12;
+  }
+  rx -= 2;
+  const dim = (on, fn) => { c.save(); c.globalAlpha = on ? 1 : 0.35; fn(); c.restore(); };
+  if (st.signal) {
+    const n = Math.max(0, Math.min(4, Math.round(+st.signalBars)));
+    c.fillStyle = T.statusText;
+    for (let i = 0; i < 4; i++) { const bhh = 3 + i * 2.6; dim(i < n, () => c.fillRect(rx - 16 + i * 4.3, cy + 5 - bhh, 3, bhh)); }
+    rx -= 20;
+    if (st.net && st.net !== 'none') {
+      c.font = font(T, 10, '700'); c.fillStyle = T.statusText; c.textAlign = 'right'; c.fillText(st.net, rx, cy); c.textAlign = 'left';
+      rx -= c.measureText(st.net).width + 6;
+    } else rx -= 4;
+  }
+  if (st.wifi) {
+    const n = Math.max(0, Math.min(3, Math.round(+st.wifiBars)));
+    c.strokeStyle = T.statusText; c.fillStyle = T.statusText; c.lineWidth = 2; c.lineCap = 'round'; const wx = rx - 9, wy = cy + 5;
+    [3.5, 7.5, 11].forEach((r, i) => dim(i < n, () => { c.beginPath(); c.arc(wx, wy, r, -Math.PI * 0.75, -Math.PI * 0.25); c.stroke(); }));
+    dim(n > 0, () => { c.beginPath(); c.arc(wx, wy, 1.4, 0, Math.PI * 2); c.fill(); });
+  }
+  c.textBaseline = 'alphabetic';
+}
+function drawHeader(c, top, h, sub) {
+  const T = S.theme, W = +S.canvas.w, Hd = S.header, fs = +T.fontSize;
+  c.fillStyle = T.header; c.fillRect(0, top, W, h);
+  const cy = top + h / 2; let x = 12;
+  if (Hd.back) { icon(c, 'back', x, cy - 12, 24, T.headerIcon, 2.2); x += 36; } else x += 4;
+  const r = 21, ax = x + r;
+  c.save(); c.beginPath(); c.arc(ax, cy, r, 0, Math.PI * 2);
+  const av = getImg(Hd.avatar);
+  if (av) { c.clip(); drawCover(c, av, ax - r, cy - r, 2 * r, 2 * r); }
+  else {
+    c.fillStyle = T.avatarBg; c.fill(); c.fillStyle = T.avatarFg;
+    if (Hd.initials) { c.font = font(T, 16, '600'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(Hd.initials.slice(0, 2), ax, cy + 1); c.textAlign = 'left'; }
+    else { c.beginPath(); c.arc(ax, cy - 4, 4.6, 0, Math.PI * 2); c.fill(); c.beginPath(); c.ellipse(ax, cy + 8, 8, 5.5, 0, Math.PI, 0); c.fill(); }
+  }
+  c.restore();
+  x = ax + r + 13;
+  let rx = W - 6;
+  if (Hd.menu) { c.fillStyle = T.headerIcon; [-7, 0, 7].forEach(d => { c.beginPath(); c.arc(rx - 12, cy + d, 2.3, 0, Math.PI * 2); c.fill(); }); rx -= 34; }
+  if (Hd.call) { icon(c, 'phone', rx - 30, cy - 12, 24, T.headerIcon, 2); rx -= 50; }
+  if (Hd.video) { icon(c, 'video', rx - 30, cy - 12, 26, T.headerIcon, 2); rx -= 50; }
+  const maxW = rx - x - 4;
+  c.textBaseline = 'middle'; c.fillStyle = T.headerText; c.font = font(T, fs + 3, '500');
+  if (sub) {
+    c.fillText(fit(c, Hd.name, maxW), x, cy - 9);
+    c.font = font(T, fs - 3); c.fillStyle = T.headerSub; c.fillText(fit(c, sub, maxW), x, cy + 11);
+  } else c.fillText(fit(c, Hd.name, maxW), x, cy + 1);
+  c.textBaseline = 'alphabetic';
+}
+function drawComposer(c, y0, text, now, blink) {
+  const T = S.theme, W = +S.canvas.w, C = S.composer, fs = +T.fontSize, h = 52;
+  const btn = 54, x = 8, w = W - x - 8 - btn - 8, cy = y0 + h / 2;
+  c.fillStyle = T.composerBg; rr(c, x, y0, w, h, 26); c.fill();
+  let lx = x + 13;
+  if (C.sticker) { icon(c, 'smile', lx, cy - 12, 24, T.composerIcon, 1.9); lx += 37; } else lx += 4;
+  let rx = x + w - 14;
+  if (C.camera) { icon(c, 'camera', rx - 24, cy - 12, 24, T.composerIcon, 1.9); rx -= 40; }
+  if (C.attach) { icon(c, 'clip', rx - 22, cy - 11, 22, T.composerIcon, 1.9); rx -= 38; }
+  c.save(); c.beginPath(); c.rect(lx, y0, rx - lx, h); c.clip();
+  c.font = font(T, fs + 2); c.textBaseline = 'middle';
+  const showCaret = C.caret && (!blink || Math.floor(now / 530) % 2 === 0);
+  if (text) {
+    const tw = c.measureText(text).width, tx = Math.min(lx, rx - 8 - tw);
+    c.fillStyle = T.composerText; c.fillText(text, tx, cy + 1);
+    if (showCaret) { c.fillStyle = T.caret; c.fillRect(tx + tw + 1, cy - 11, 2, 22); }
+  } else {
+    if (showCaret) { c.fillStyle = T.caret; c.fillRect(lx, cy - 11, 2, 22); }
+    c.fillStyle = T.placeholder; c.fillText(C.placeholder || '', lx + (C.caret ? 2 : 0), cy + 1);
+  }
+  c.restore(); c.textBaseline = 'alphabetic';
+  const bx = W - 8 - btn / 2;
+  c.fillStyle = T.accent; c.beginPath(); c.arc(bx, cy, btn / 2, 0, Math.PI * 2); c.fill();
+  if (text) icon(c, 'send', bx - 11, cy - 11, 22, T.accentIcon, 2.1);
+  else icon(c, 'mic', bx - 12, cy - 12, 24, T.accentIcon, 2.2);
+}
+
+/* on-screen keyboard */
+function kbHeight() { return Math.round(268 * (+S.canvas.w) / 360); }
+function kbKeys(top) {
+  const W = +S.canvas.w, sc = W / 360, gap = 5 * sc, pad = 4 * sc, kh = 42 * sc, rowGap = 9 * sc, sh = 42 * sc;
+  const kw = (W - 2 * pad - 9 * gap) / 10, keys = [];
+  let y = top + sh + 4 * sc;
+  const row = (letters, x0) => { let x = x0; for (const ch of letters) { keys.push({ x, y, w: kw, h: kh, ch, label: ch, kind: 'letter' }); x += kw + gap; } return x; };
+  row('qwertyuiop', pad); y += kh + rowGap;
+  row('asdfghjkl', pad + (kw + gap) / 2); y += kh + rowGap;
+  const wide = kw * 1.5 + gap / 2;
+  keys.push({ x: pad, y, w: wide, h: kh, kind: 'shift' });
+  const end = row('zxcvbnm', pad + wide + gap);
+  keys.push({ x: end, y, w: W - pad - end, h: kh, kind: 'backspace' }); y += kh + rowGap;
+  let x = pad;
+  keys.push({ x, y, w: wide, h: kh, kind: 'special', label: '?123' }); x += wide + gap;
+  keys.push({ x, y, w: kw, h: kh, kind: 'special', ch: ',', label: ',' }); x += kw + gap;
+  keys.push({ x, y, w: kw, h: kh, kind: 'emoji' }); x += kw + gap;
+  const spaceW = W - pad - x - (kw + gap) - (wide + gap);
+  keys.push({ x, y, w: spaceW, h: kh, kind: 'space', ch: ' ' }); x += spaceW + gap;
+  keys.push({ x, y, w: kw, h: kh, kind: 'special', ch: '.', label: '.' }); x += kw + gap;
+  keys.push({ x, y, w: W - pad - x, h: kh, kind: 'enter' });
+  return { keys, sh, sc };
+}
+function drawKeyboard(c, top, now, press, text) {
+  const T = S.theme, W = +S.canvas.w, K = kbHeight();
+  c.fillStyle = T.kbBg; c.fillRect(0, top, W, K + 2);
+  const { keys, sh, sc } = kbKeys(top);
+  // suggestion strip: the word being typed
+  const word = String(text || '').split(' ').pop();
+  c.strokeStyle = T.kbKeySpecial; c.lineWidth = 1;
+  [W / 3, 2 * W / 3].forEach(x => { c.beginPath(); c.moveTo(x, top + sh * 0.3); c.lineTo(x, top + sh * 0.75); c.stroke(); });
+  if (word) { c.font = font(T, 15 * sc, '600'); c.fillStyle = T.kbText; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(fit(c, word, W / 3 - 10), W / 2, top + sh / 2 + 2); c.textAlign = 'left'; }
+  const active = press && now - press.t < 150 ? press.ch : null;
+  const upper = !!(active && /\p{Lu}/u.test(active));
+  let pressedKey = null;
+  for (const k of keys) {
+    const hit = active != null && ((k.ch && k.ch === active.toLowerCase()) || (k.kind === 'shift' && upper) || (k.kind === 'backspace' && active === '\b'));
+    if (hit && k.kind === 'letter') pressedKey = k;
+    const base = k.kind === 'letter' || k.kind === 'space' || (k.kind === 'special' && k.ch) ? T.kbKey : k.kind === 'enter' ? T.kbEnter : T.kbKeySpecial;
+    c.fillStyle = hit ? T.kbKeyPress : base; rr(c, k.x, k.y, k.w, k.h, 7 * sc); c.fill();
+    const cx = k.x + k.w / 2, cy = k.y + k.h / 2, isz = 20 * sc;
+    c.fillStyle = T.kbText; c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (k.kind === 'letter') { c.font = font(T, 20 * sc); c.fillText(upper ? k.label.toUpperCase() : k.label, cx, cy + 1); }
+    else if (k.label) { c.font = font(T, (k.label.length > 1 ? 13 : 20) * sc, k.label.length > 1 ? '600' : '400'); c.fillText(k.label, cx, cy + 1); }
+    else if (k.kind === 'shift') icon(c, 'shift', cx - isz / 2, cy - isz / 2, isz, T.kbText, 2);
+    else if (k.kind === 'backspace') icon(c, 'backspace', cx - isz / 2, cy - isz / 2, isz, T.kbText, 2);
+    else if (k.kind === 'enter') icon(c, 'enter', cx - isz / 2, cy - isz / 2, isz, T.kbText, 2.2);
+    else if (k.kind === 'emoji') icon(c, 'smile', cx - isz / 2, cy - isz / 2, isz, T.kbText, 2);
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  }
+  if (pressedKey) {
+    const k = pressedKey, pw = k.w + 14 * sc, ph = 56 * sc, px = Math.max(2, Math.min(W - pw - 2, k.x + k.w / 2 - pw / 2)), py = k.y - ph + 4 * sc;
+    c.fillStyle = T.kbKeyPress; rr(c, px, py, pw, ph, 9 * sc); c.fill();
+    c.font = font(T, 28 * sc); c.fillStyle = T.kbText; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(upper ? k.label.toUpperCase() : k.label, px + pw / 2, py + ph / 2); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  }
+  c.save(); c.globalAlpha = 0.5; c.fillStyle = T.kbText; rr(c, W / 2 - W * 0.15, top + K - 9 * sc, W * 0.3, 4 * sc, 2 * sc); c.fill(); c.restore();
+}
+
+/* ---------- hidden mockup mark ----------
+   A fixed 64 x 64 pattern of very faint light and dark squares, repeated over the whole screen.
+   Every picture and video carries it, so check.html can tell that a chat was made here.
+   It holds no names, dates or other details about the person who made the mockup.
+   Keep markBits and MARK_ACROSS the same in index.html and check.html. */
+const MARK_N = 64, MARK_ACROSS = 120;
+function markBits() {
+  const bits = new Uint8Array(MARK_N * MARK_N); let s = 0x4D4F434B; // "MOCK"
+  for (let i = 0; i < bits.length; i++) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; bits[i] = (s >>> 11) & 1; }
+  return bits;
+}
+const MARK_STRENGTH = 3; // brightness difference between light and dark squares, out of 255
+let markTile = null;
+function drawMark(c, W, H) {
+  if (!markTile) {
+    markTile = document.createElement('canvas'); markTile.width = markTile.height = MARK_N;
+    const m = markTile.getContext('2d'), id = m.createImageData(MARK_N, MARK_N);
+    markBits().forEach((b, i) => { const v = b ? 255 : 0; id.data.set([v, v, v, MARK_STRENGTH], i * 4); });
+    m.putImageData(id, 0, 0);
+  }
+  const cell = W / MARK_ACROSS;
+  c.save(); c.globalAlpha = 1; c.imageSmoothingEnabled = false; c.scale(cell, cell);
+  c.fillStyle = c.createPattern(markTile, 'repeat'); c.fillRect(0, 0, MARK_ACROSS, H / cell); c.restore();
+}
+
+function render(c, o = {}) {
+  const T = S.theme, W = +S.canvas.w, H = +S.canvas.h, now = performance.now();
+  const count = o.count ?? S.messages.length;
+  const statusH = S.status.show ? 30 : 0, headerH = 62, chatTop = statusH + headerH;
+  const kbP = o.kb != null ? o.kb : (S.composer.kbPicture ? 1 : 0);
+  const kbOff = Math.round(kbHeight() * kbP);
+  const compY = H - 10 - 52 - kbOff;
+  c.save();
+  c.fillStyle = T.screen; c.fillRect(0, 0, W, H);
+  const wall = T.wallMode === 'image' ? getImg(T.wallImage) : null;
+  c.save(); c.beginPath(); c.rect(0, chatTop, W, H - chatTop); c.clip();
+  if (wall) drawCover(c, wall, 0, chatTop, W, H - chatTop);
+  else { c.fillStyle = T.wallColor; c.fillRect(0, chatTop, W, H - chatTop); }
+  if (+T.wallDim > 0) { c.fillStyle = `rgba(0,0,0,${T.wallDim / 100})`; c.fillRect(0, chatTop, W, H - chatTop); }
+  c.restore();
+
+  const items = layout(c, count, !!o.typing);
+  let total = 12; items.forEach(L => total += L.gap + L.h);
+  total += (H - compY) + 12;
+  const CH = H - chatTop, maxOff = Math.max(0, total - CH);
+  let off;
+  o.chatTop = chatTop; o.clipBottom = compY - 6; o.maxOff = maxOff;
+  if (o.offset != null) off = Math.max(0, Math.min(o.offset, maxOff));
+  else if (o.smooth) {
+    const s = o.smooth;
+    s.cur = s.cur == null ? maxOff : s.cur + (maxOff - s.cur) * 0.2;
+    if (Math.abs(s.cur - maxOff) < 0.5) s.cur = maxOff;
+    off = s.cur;
+  } else off = Math.max(0, maxOff - Math.min(+S.view.scrollUp || 0, maxOff));
+
+  c.save(); c.beginPath(); c.rect(0, chatTop, W, Math.max(0, compY - 6 - chatTop)); c.clip();
+  let y = chatTop + 12 - off;
+  for (const L of items) {
+    y += L.gap;
+    if (o.hits && L.m.type !== 'typing') o.hits.push({ idx: L.idx, x: L.bubble ? (L.side === 'in' ? 16 : W - 16 - L.w) : (W - L.w) / 2, y, w: L.w, h: L.h });
+    if (y + L.h > chatTop - 30 && y < H) {
+      let a = 1; const t0 = o.appear && o.appear[L.idx];
+      if (t0 != null) a = Math.max(0, Math.min(1, (now - t0) / 220));
+      c.save(); c.globalAlpha = a; c.translate(0, (1 - a) * 10); drawItem(c, L, y, now); c.restore();
+    }
+    y += L.h;
+  }
+  c.restore();
+
+  if (S.composer.scrollBtn) {
+    const bx = W - 30, by = compY - 34;
+    c.fillStyle = T.scrollBtnBg; c.beginPath(); c.arc(bx, by, 20, 0, Math.PI * 2); c.fill();
+    icon(c, 'chevrons', bx - 10, by - 10, 20, T.scrollBtnIcon, 2.2);
+  }
+  if (kbOff > 0) { c.fillStyle = S.theme.screen; c.fillRect(0, compY + 52, W, H - compY - 52); }
+  drawComposer(c, compY, o.composerText || '', now, !!o.blink);
+  if (kbOff > 0) drawKeyboard(c, H - kbOff, now, o.kbPress, o.composerText);
+  drawHeader(c, statusH, headerH, o.subtitle ?? S.header.subtitle);
+  if (S.status.show) drawStatus(c, statusH);
+  drawMark(c, W, H);
+  c.restore();
+  return maxOff;
+}
+
+/* ---------- preview drawing ---------- */
+let playing = false, cancelPlay = false, drawQueued = false;
+function sizeCanvas() {
+  const sc = +S.canvas.scale || 2, w = Math.round(+S.canvas.w * sc), h = Math.round(+S.canvas.h * sc);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  ctx.setTransform(sc, 0, 0, sc, 0, 0);
+}
+let lastHits = [], drag = null;
+function drawStatic() {
+  sizeCanvas();
+  lastHits = [];
+  const maxOff = render(ctx, { hits: lastHits });
+  if (drag && drag.mode === 'move' && drag.moved) {
+    const h = lastHits.find(x => x.idx === drag.idx);
+    ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
+    if (h) { rr(ctx, h.x - 4, h.y - 3, h.w + 8, h.h + 6, 10); ctx.stroke(); }
+    ctx.setLineDash([]); ctx.strokeStyle = S.theme.accent; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(24, drag.lineY); ctx.lineTo(+S.canvas.w - 24, drag.lineY); ctx.stroke();
+    ctx.fillStyle = S.theme.accent; ctx.beginPath(); ctx.arc(24, drag.lineY, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  const sl = $('#scrollUp'); sl.max = Math.round(maxOff); sl.value = Math.min(+S.view.scrollUp || 0, maxOff);
+  sl.disabled = maxOff <= 0;
+}
+function requestDraw() {
+  if (playing || drawQueued) return;
+  drawQueued = true;
+  requestAnimationFrame(() => { drawQueued = false; if (!playing) drawStatic(); });
+}
+
+/* ---------- saving ---------- */
+let saveTimer;
+function note(msg, err) { const n = $('#note'); n.innerHTML = msg; n.classList.toggle('err', !!err); }
+function changed() {
+  requestDraw();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(STORE, JSON.stringify(S)); }
+    catch (e) { note('Too many pictures to keep in the browser. Use Export → Save project file to keep your work.', true); }
+  }, 400);
+}
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function stamp() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; }
+function readImage(file, max = 1280) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = rej;
+    fr.onload = () => {
+      const im = new Image(); im.onerror = rej;
+      im.onload = () => {
+        const s = Math.min(1, max / Math.max(im.width, im.height));
+        if (s === 1 && file.size < 500e3) return res(fr.result);
+        const cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/jpeg', 0.88));
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+function pickImage(cb) {
+  const inp = $('#imgFile'); inp.value = '';
+  inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { cb(await readImage(f)); } catch (e) { note('That picture could not be read.', true); } };
+  inp.click();
+}
+
+/* ---------- settings forms ---------- */
+function getP(path) { return path.split('.').reduce((o, k) => o && o[k], S); }
+function setP(path, v) { const ks = path.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], S)[last] = v; }
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+let uid = 0;
+function buildForm(root, spec) {
+  root.innerHTML = '';
+  for (const f of spec) {
+    if (f.h) { root.appendChild(el('h2', '', f.h)); continue; }
+    if (f.type === 'info') { const row = el('div', 'row'); row.appendChild(el('span', '', f.label)); const o = el('output'); o.id = f.id; row.appendChild(o); root.appendChild(row); continue; }
+    const id = 'f' + (++uid);
+    const row = el('div', 'row'); const lab = el('label'); lab.textContent = f.label; lab.htmlFor = id; row.appendChild(lab);
+    const val = el('div', 'val'); row.appendChild(val);
+    let inp;
+    const v = getP(f.p);
+    if (f.type === 'color' || f.type === 'text' || f.type === 'number') {
+      inp = el('input'); inp.type = f.type; inp.value = v ?? '';
+      if (f.type === 'number') { if (f.min != null) inp.min = f.min; if (f.max != null) inp.max = f.max; inp.step = f.step || 1; }
+      inp.oninput = () => {
+        if (f.type === 'number') { const n = parseFloat(inp.value); if (!isFinite(n)) return; setP(f.p, n); } else setP(f.p, inp.value);
+        changed(); if (f.onChange) f.onChange();
+      };
+    } else if (f.type === 'range') {
+      inp = el('input'); inp.type = 'range'; inp.min = f.min; inp.max = f.max; inp.step = f.step || 1; inp.value = v;
+      const out = el('output'); out.textContent = v;
+      inp.oninput = () => { setP(f.p, parseFloat(inp.value)); out.textContent = inp.value; changed(); };
+      val.appendChild(inp); val.appendChild(out); inp.id = id; root.appendChild(row); continue;
+    } else if (f.type === 'check') {
+      inp = el('input'); inp.type = 'checkbox'; inp.checked = !!v;
+      inp.onchange = () => { setP(f.p, inp.checked); changed(); };
+    } else if (f.type === 'select') {
+      inp = el('select'); f.opts.forEach(([ov, ol]) => { const o = el('option'); o.value = ov; o.textContent = ol; inp.appendChild(o); });
+      inp.value = String(v);
+      inp.onchange = () => { const raw = inp.value; setP(f.p, f.num ? parseFloat(raw) : raw); changed(); if (f.onChange) f.onChange(); };
+    } else if (f.type === 'image') {
+      const box = el('div', 'imgbox');
+      const up = el('button', '', 'Upload'); up.id = id; up.onclick = () => pickImage(d => { setP(f.p, d); changed(); });
+      box.appendChild(up);
+      if (f.builtin) { const b = el('button', '', 'Built-in'); b.onclick = () => { setP(f.p, 'default'); changed(); }; box.appendChild(b); }
+      const cl = el('button', '', 'Remove'); cl.onclick = () => { setP(f.p, ''); changed(); }; box.appendChild(cl);
+      val.appendChild(box); root.appendChild(row); continue;
+    }
+    inp.id = id; val.appendChild(inp); root.appendChild(row);
+  }
+}
+const C = (p, label) => ({ p, label, type: 'color' });
+const LOOK = [
+  { h: 'Wallpaper' },
+  { p: 'theme.wallMode', label: 'Wallpaper type', type: 'select', opts: [['image', 'Picture'], ['color', 'Plain colour']] },
+  { p: 'theme.wallImage', label: 'Picture', type: 'image', builtin: true },
+  C('theme.wallColor', 'Plain colour'),
+  { p: 'theme.wallDim', label: 'Darken (%)', type: 'range', min: 0, max: 85 },
+  { h: 'Bubbles' },
+  C('theme.incoming', 'Received bubble'), C('theme.outgoing', 'Sent bubble'),
+  C('theme.textIn', 'Received text'), C('theme.textOut', 'Sent text'),
+  C('theme.metaIn', 'Received time'), C('theme.metaOut', 'Sent time'),
+  C('theme.tickRead', 'Read ticks'), C('theme.tickOther', 'Sent / delivered ticks'),
+  C('theme.sender', 'Sender name (groups)'), C('theme.deletedText', 'Deleted message text'),
+  C('theme.mediaBg', 'Video / photo card'), C('theme.mediaText', 'Card text and icons'), C('theme.reactionBg', 'Reaction badge'),
+  { p: 'theme.radius', label: 'Corner roundness', type: 'range', min: 2, max: 30 },
+  { p: 'theme.tail', label: 'Bubble tail', type: 'select', opts: [['top', 'Top corner'], ['bottom', 'Bottom corner'], ['none', 'No tail']] },
+  { p: 'theme.bubbleMax', label: 'Max bubble width (%)', type: 'range', min: 55, max: 92 },
+  { h: 'Text' },
+  { p: 'theme.font', label: 'Font', type: 'select', opts: [['roboto', 'Roboto'], ['system', 'System'], ['segoe', 'Segoe UI'], ['arial', 'Arial'], ['verdana', 'Verdana'], ['georgia', 'Georgia']] },
+  { p: 'theme.fontSize', label: 'Text size', type: 'range', min: 12, max: 20 },
+  { h: 'Date chips and notices' },
+  C('theme.chipBg', 'Chip background'), C('theme.chipText', 'Chip text'),
+  C('theme.noticeBg', 'Notice background'), C('theme.noticeText', 'Notice text'),
+  { h: 'Screen' }, C('theme.screen', 'Screen background')
+];
+const TOP = [
+  { h: 'Phone status bar' },
+  { p: 'status.show', label: 'Show status bar', type: 'check' },
+  { p: 'status.time', label: 'Clock', type: 'text' },
+  { p: 'status.battery', label: 'Battery (%)', type: 'range', min: 0, max: 100 },
+  { p: 'status.wifi', label: 'Wi-Fi icon', type: 'check' },
+  { p: 'status.charging', label: 'Charging', type: 'check' },
+  C('theme.statusCharge', 'Charging colour'),
+  { p: 'status.wifiBars', label: 'Wi-Fi strength (bars)', type: 'range', min: 0, max: 3 },
+  { p: 'status.signal', label: 'Mobile signal icon', type: 'check' },
+  { p: 'status.signalBars', label: 'Mobile signal (bars)', type: 'range', min: 0, max: 4 },
+  { p: 'status.net', label: 'Mobile network', type: 'select', opts: [['none', 'No label'], ['2G', '2G'], ['E', 'E (EDGE)'], ['3G', '3G'], ['H+', 'H+'], ['4G', '4G'], ['LTE', 'LTE'], ['4G+', '4G+'], ['5G', '5G']] },
+  C('theme.statusText', 'Status bar icons'),
+  { h: 'Contact' },
+  { p: 'header.name', label: 'Name', type: 'text' },
+  { p: 'header.subtitle', label: 'Line under name', type: 'text' },
+  { p: 'header.avatar', label: 'Profile picture', type: 'image' },
+  { p: 'header.initials', label: 'Initials (no picture)', type: 'text' },
+  { h: 'Buttons' },
+  { p: 'header.back', label: 'Back arrow', type: 'check' },
+  { p: 'header.video', label: 'Video call', type: 'check' },
+  { p: 'header.call', label: 'Voice call', type: 'check' },
+  { p: 'header.menu', label: 'Menu dots', type: 'check' },
+  { h: 'Colours' },
+  C('theme.header', 'Top bar background'), C('theme.headerText', 'Name'), C('theme.headerSub', 'Line under name'),
+  C('theme.headerIcon', 'Icons'), C('theme.avatarBg', 'Avatar background'), C('theme.avatarFg', 'Avatar figure')
+];
+const BOTTOM = [
+  { h: 'Message box' },
+  { p: 'composer.placeholder', label: 'Placeholder text', type: 'text' },
+  { p: 'composer.sticker', label: 'Sticker button', type: 'check' },
+  { p: 'composer.attach', label: 'Attach button', type: 'check' },
+  { p: 'composer.camera', label: 'Camera button', type: 'check' },
+  { p: 'composer.caret', label: 'Typing cursor', type: 'check' },
+  { p: 'composer.scrollBtn', label: 'Jump-down button', type: 'check' },
+  { h: 'Colours' },
+  C('theme.composerBg', 'Box background'), C('theme.composerIcon', 'Box icons'), C('theme.placeholder', 'Placeholder'),
+  C('theme.composerText', 'Typed text'), C('theme.caret', 'Cursor'),
+  C('theme.accent', 'Round button'), C('theme.accentIcon', 'Round button icon'),
+  C('theme.scrollBtnBg', 'Jump-down button'), C('theme.scrollBtnIcon', 'Jump-down icon'),
+  { h: 'Keyboard' },
+  { p: 'composer.kbPicture', label: 'Show keyboard in picture', type: 'check' },
+  C('theme.kbBg', 'Keyboard background'), C('theme.kbKey', 'Letter keys'), C('theme.kbKeySpecial', 'Other keys'),
+  C('theme.kbKeyPress', 'Pressed key'), C('theme.kbText', 'Key letters'), C('theme.kbEnter', 'Enter key')
+];
+const PRESETS = {
+  '720x1560': { w: 360, h: 780, scale: 2, label: '720 × 1560 (like your screenshots)' },
+  '1080x2400': { w: 360, h: 800, scale: 3, label: '1080 × 2400 (most Android phones)' },
+  '1080x2340': { w: 360, h: 780, scale: 3, label: '1080 × 2340 (Android)' },
+  '1440x3200': { w: 360, h: 800, scale: 4, label: '1440 × 3200 (high-end Android)' },
+  '1080x1920': { w: 360, h: 640, scale: 3, label: '1080 × 1920 (older Full HD phones)' },
+  '1170x2532': { w: 390, h: 844, scale: 3, label: '1170 × 2532 (tall 6.1" phone)' },
+  '1290x2796': { w: 430, h: 932, scale: 3, label: '1290 × 2796 (big 6.7" phone)' },
+  '750x1334': { w: 375, h: 667, scale: 2, label: '750 × 1334 (small phone)' },
+  'custom': { label: 'Custom (set below)' }
+};
+const EXPORT = [
+  { h: 'Picture size and quality' },
+  { p: 'export.preset', label: 'Screen size', type: 'select', opts: Object.entries(PRESETS).map(([k, v]) => [k, v.label]), onChange: applyPreset },
+  { p: 'canvas.w', label: 'Screen width (pt)', type: 'number', min: 280, max: 600, onChange: toCustom },
+  { p: 'canvas.h', label: 'Screen height (pt)', type: 'number', min: 480, max: 1400, onChange: toCustom },
+  { p: 'canvas.scale', label: 'Sharpness', type: 'select', num: true, opts: [['1', '1x'], ['2', '2x'], ['3', '3x'], ['4', '4x']], onChange: toCustom },
+  { id: 'sizeInfo', label: 'Picture size', type: 'info' },
+  { p: 'export.format', label: 'Picture format', type: 'select', opts: [['png', 'PNG (best, bigger files)'], ['jpeg', 'JPG (smaller files)'], ['webp', 'WebP (smallest files)']], onChange: updateSizeInfo },
+  { p: 'export.quality', label: 'Quality for JPG / WebP (%)', type: 'range', min: 40, max: 100 },
+  { h: 'Video' },
+  { p: 'play.startShown', label: 'Messages already showing at start', type: 'number', min: 0, max: 999 },
+  { p: 'play.speed', label: 'Speed', type: 'range', min: 0.5, max: 3, step: 0.25 },
+  { p: 'play.typing', label: 'Typing dots before received', type: 'check' },
+  { p: 'play.typingText', label: 'Line under name while typing', type: 'text' },
+  { p: 'play.typeOut', label: 'Type sent messages in the box', type: 'check' },
+  { p: 'play.keyboard', label: 'Keyboard comes up while I type', type: 'check' },
+  { p: 'play.kbStay', label: 'Keyboard stays open after sending', type: 'check' },
+  { p: 'play.sound', label: 'Typing sound', type: 'check' },
+  { p: 'play.sendSound', label: 'Send sound', type: 'check' },
+  { p: 'play.receiveSound', label: 'Receive sound', type: 'check' },
+  { p: 'play.volume', label: 'Sound volume', type: 'range', min: 0, max: 100, step: 5 },
+  { p: 'play.hear', label: 'Hear the sound while recording', type: 'check' },
+  { p: 'play.typeSpeed', label: 'Typing speed (letters/s)', type: 'range', min: 2, max: 20, step: 0.5 },
+  { p: 'play.humanRhythm', label: 'Human rhythm (uneven, pauses)', type: 'check' },
+  { p: 'play.mistakes', label: 'Typing mistakes (typo, delete, fix)', type: 'check' },
+  { p: 'play.mistakeRate', label: 'How often mistakes happen (%)', type: 'range', min: 1, max: 25 },
+  { p: 'play.endHold', label: 'Hold at the end (s)', type: 'number', min: 0, max: 20, step: 0.5 },
+  { p: 'play.format', label: 'Video file', type: 'select', opts: [['auto', 'Auto (MP4 if possible)'], ['mp4', 'MP4'], ['webm', 'WebM']] }
+];
+function pxSize() { const sc = +S.canvas.scale || 2; return [Math.round(+S.canvas.w * sc), Math.round(+S.canvas.h * sc)]; }
+function updateSizeInfo() {
+  const o = document.getElementById('sizeInfo'); if (!o) return;
+  const [w, h] = pxSize(); o.textContent = w + ' × ' + h + ' px';
+}
+function applyPreset() {
+  const pr = PRESETS[S.export.preset];
+  if (pr && pr.w) { S.canvas.w = pr.w; S.canvas.h = pr.h; S.canvas.scale = pr.scale; buildForm($('#exportForm'), EXPORT); changed(); }
+  updateSizeInfo();
+}
+function toCustom() {
+  const match = Object.keys(PRESETS).find(k => PRESETS[k].w === +S.canvas.w && PRESETS[k].h === +S.canvas.h && PRESETS[k].scale === +S.canvas.scale);
+  S.export.preset = match || 'custom';
+  const sel = document.querySelector('#exportForm select'); if (sel) sel.value = S.export.preset;
+  updateSizeInfo();
+}
+const PIC_TYPES = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp' };
+function canvasBlob() { return new Promise(r => canvas.toBlob(r, PIC_TYPES[S.export.format] || 'image/png', Math.max(0.4, Math.min(1, (+S.export.quality || 92) / 100)))); }
+function extOf(blob) { return /jpeg/.test(blob.type) ? 'jpg' : /webp/.test(blob.type) ? 'webp' : 'png'; }
+function buildAllForms() {
+  buildForm($('#pane-look'), LOOK);
+  buildForm($('#pane-top'), TOP);
+  buildForm($('#pane-bottom'), BOTTOM);
+  buildForm($('#exportForm'), EXPORT);
+  updateSizeInfo();
+  renderMsgList();
+}
+
+/* ---------- message editor ---------- */
+const TYPE_OPTS = [['text', 'Text message'], ['deleted', 'Deleted message'], ['video', 'Video'], ['photo', 'Photo / file'], ['date', 'Date chip'], ['notice', 'Notice box']];
+function lastTime() { for (let i = S.messages.length - 1; i >= 0; i--) if (S.messages[i].time) return S.messages[i].time; return '12:00'; }
+function normalize(m) {
+  if (isBubble(m)) { m.side = m.side || 'in'; m.time = m.time ?? lastTime(); if (m.side === 'out' && !m.status) m.status = 'read'; }
+  if (m.type === 'text') m.text = m.text ?? '';
+  if (m.type === 'deleted') m.text = m.text || 'This message was deleted';
+  if (m.type === 'video' || m.type === 'photo') { m.h = m.h || (m.type === 'video' ? 380 : 300); m.w = m.w || 250; m.size = m.size ?? (m.type === 'video' ? '5.0 MB' : '110 kB'); if (m.blur === undefined) m.blur = true; }
+  if (m.type === 'date') m.text = m.text || 'Today';
+  if (m.type === 'notice') { m.text = m.text ?? 'Write your notice here.'; m.link = m.link ?? 'Learn more'; if (m.lock === undefined) m.lock = true; }
+  return m;
+}
+function mrow(label, node) { const r = el('div', 'mrow'); const s = el('span'); s.textContent = label; r.appendChild(s); r.appendChild(node); return r; }
+function mInput(m, key, type = 'text', attrs = {}) {
+  const i = el(type === 'textarea' ? 'textarea' : 'input'); if (type !== 'textarea') i.type = type;
+  for (const [k, v] of Object.entries(attrs)) i.setAttribute(k, v);
+  if (type === 'checkbox') { i.checked = !!m[key]; i.onchange = () => { m[key] = i.checked; changed(); }; }
+  else { i.value = m[key] ?? ''; i.oninput = () => { m[key] = type === 'number' || type === 'range' ? parseFloat(i.value) : i.value; changed(); }; }
+  if (type === 'textarea') i.rows = Math.min(5, Math.max(1, String(m[key] || '').split('\n').length));
+  return i;
+}
+function mSelect(m, key, opts, onch) {
+  const s = el('select'); opts.forEach(([v, l]) => { const o = el('option'); o.value = v; o.textContent = l; s.appendChild(o); });
+  s.value = m[key] ?? opts[0][0]; s.onchange = () => { m[key] = s.value; changed(); if (onch) onch(); }; return s;
+}
+function iconBtn(name, label, fn, cls = '') { const b = el('button', 'iconbtn ' + cls, svgIcon(name)); b.setAttribute('aria-label', label); b.title = label; b.onclick = fn; return b; }
+function msgCard(m, i) {
+  normalize(m);
+  const card = el('div', 'card' + (isBubble(m) && m.side === 'out' ? ' out' : '') + (!isBubble(m) ? ' chip' : ''));
+  const head = el('div', 'card-head');
+  card.id = 'card-' + i;
+  const grip = el('span', 'num grip', '#' + (i + 1)); grip.title = 'Drag to move'; grip.setAttribute('aria-label', 'Drag to move message ' + (i + 1));
+  grip.onpointerdown = () => { card.draggable = true; };
+  card.ondragstart = e => { e.dataTransfer.setData('text/plain', String(i)); e.dataTransfer.effectAllowed = 'move'; card.classList.add('dragging'); };
+  card.ondragend = () => { card.draggable = false; card.classList.remove('dragging'); };
+  card.ondragover = e => { e.preventDefault(); card.classList.add('dropping'); };
+  card.ondragleave = () => card.classList.remove('dropping');
+  card.ondrop = e => {
+    e.preventDefault(); card.classList.remove('dropping');
+    const from = +e.dataTransfer.getData('text/plain'); if (!isFinite(from) || from === i) return;
+    const [mv] = S.messages.splice(from, 1); S.messages.splice(i, 0, mv); changed(); renderMsgList();
+  };
+  head.appendChild(grip);
+  head.appendChild(mSelect(m, 'type', TYPE_OPTS, renderMsgList));
+  head.appendChild(iconBtn('up', 'Move up', () => move(i, -1)));
+  head.appendChild(iconBtn('down', 'Move down', () => move(i, 1)));
+  head.appendChild(iconBtn('copy', 'Duplicate', () => { S.messages.splice(i + 1, 0, JSON.parse(JSON.stringify(m))); changed(); renderMsgList(); }));
+  head.appendChild(iconBtn('trash', 'Delete', () => { S.messages.splice(i, 1); changed(); renderMsgList(); }, 'danger'));
+  card.appendChild(head);
+  if (isBubble(m)) card.appendChild(mrow('From', mSelect(m, 'side', [['in', 'Received (left)'], ['out', 'Sent (right)']], renderMsgList)));
+  if (m.type === 'text') card.appendChild(mrow('Text', mInput(m, 'text', 'textarea')));
+  if (m.type === 'deleted' || m.type === 'date') card.appendChild(mrow('Text', mInput(m, 'text')));
+  if (m.type === 'notice') {
+    card.appendChild(mrow('Text', mInput(m, 'text', 'textarea')));
+    card.appendChild(mrow('Bold link', mInput(m, 'link')));
+    card.appendChild(mrow('Lock icon', mInput(m, 'lock', 'checkbox')));
+  }
+  if (m.type === 'video' || m.type === 'photo') {
+    card.appendChild(mrow('File size', mInput(m, 'size')));
+    card.appendChild(mrow('Height', mInput(m, 'h', 'range', { min: 120, max: 560 })));
+    card.appendChild(mrow('Width', mInput(m, 'w', 'range', { min: 140, max: 320 })));
+    const box = el('div', 'imgbox');
+    const up = el('button', '', 'Upload picture'); up.onclick = () => pickImage(d => { m.thumb = d; changed(); });
+    const rm = el('button', '', 'Remove'); rm.onclick = () => { m.thumb = ''; changed(); };
+    box.appendChild(up); box.appendChild(rm);
+    card.appendChild(mrow('Preview', box));
+    card.appendChild(mrow('Blur preview', mInput(m, 'blur', 'checkbox')));
+  }
+  if (isBubble(m)) {
+    const pair = el('div', 'pair');
+    pair.appendChild(mInput(m, 'time', 'text', { placeholder: '22:48', 'aria-label': 'Time' }));
+    if (m.side === 'out') pair.appendChild(mSelect(m, 'status', [['read', 'Read'], ['delivered', 'Delivered'], ['sent', 'Sent'], ['none', 'No ticks']]));
+    card.appendChild(mrow('Time', pair));
+    if (m.side === 'in' && m.type === 'text') card.appendChild(mrow('Sender name', mInput(m, 'sender', 'text', { placeholder: 'only for group chats' })));
+    const pair2 = el('div', 'pair');
+    pair2.appendChild(mInput(m, 'reaction', 'text', { placeholder: 'e.g. ❤️', 'aria-label': 'Reaction' }));
+    if (m.type === 'text') { const l = el('label', 'pair'); l.appendChild(mInput(m, 'edited', 'checkbox')); l.appendChild(document.createTextNode('edited')); pair2.appendChild(l); }
+    card.appendChild(mrow('Reaction', pair2));
+  }
+  const w = mInput(m, 'wait', 'number', { min: 0, max: 30, step: 0.1, placeholder: '0.8' });
+  card.appendChild(mrow('Video: wait (s)', w));
+  return card;
+}
+function move(i, d) { const j = i + d; if (j < 0 || j >= S.messages.length) return; [S.messages[i], S.messages[j]] = [S.messages[j], S.messages[i]]; changed(); renderMsgList(); }
+function renderMsgList() {
+  const list = $('#msgList'); list.innerHTML = '';
+  S.messages.forEach((m, i) => list.appendChild(msgCard(m, i)));
+  if (!S.messages.length) list.appendChild(el('p', 'hint', 'No messages yet. Use the buttons above to add some.'));
+}
+document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+  const k = b.dataset.add;
+  const m = k === 'in' || k === 'out' ? { type: 'text', side: k, text: k === 'in' ? 'New message' : 'My reply' } : { type: k, side: 'in' };
+  S.messages.push(normalize(m)); changed(); renderMsgList();
+  S.view.scrollUp = 0; const list = $('#pane-messages'); list.scrollTop = list.scrollHeight;
+});
+$('#bulkAdd').onclick = () => {
+  const lines = $('#bulkText').value.split('\n').map(l => l.trim()).filter(Boolean);
+  for (const l of lines) {
+    if (l.startsWith('#')) S.messages.push(normalize({ type: 'date', text: l.slice(1).trim() }));
+    else if (l.startsWith('>')) S.messages.push(normalize({ type: 'text', side: 'out', text: l.slice(1).trim() }));
+    else S.messages.push(normalize({ type: 'text', side: 'in', text: l }));
+  }
+  $('#bulkText').value = ''; changed(); renderMsgList();
+  note(lines.length + ' messages added.');
+};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + t.dataset.tab));
+});
+
+/* ---------- scroll ---------- */
+$('#scrollUp').oninput = e => { S.view.scrollUp = +e.target.value; changed(); };
+function toLogical(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * (+S.canvas.w) / r.width, y: (e.clientY - r.top) * (+S.canvas.h) / r.height };
+}
+function dropTarget(y) {
+  const others = lastHits.filter(h => h.idx !== drag.idx).sort((a, b) => a.idx - b.idx);
+  let t = 0; for (const h of others) if (h.y + h.h / 2 < y) t++;
+  let lineY;
+  if (!others.length) lineY = y;
+  else if (t === 0) lineY = others[0].y - 5;
+  else if (t === others.length) lineY = others[t - 1].y + others[t - 1].h + 5;
+  else lineY = (others[t - 1].y + others[t - 1].h + others[t].y) / 2;
+  return { t, lineY };
+}
+canvas.addEventListener('pointerdown', e => {
+  if (playing) return;
+  const p = toLogical(e);
+  const hit = lastHits.find(h => p.x >= h.x - 6 && p.x <= h.x + h.w + 6 && p.y >= h.y && p.y <= h.y + h.h);
+  drag = hit ? { mode: 'move', idx: hit.idx, startY: p.y, moved: false } : { mode: 'scroll', startY: p.y, start: +S.view.scrollUp || 0, moved: false };
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = toLogical(e);
+  if (Math.abs(p.y - drag.startY) > 5) drag.moved = true;
+  if (!drag.moved) return;
+  if (drag.mode === 'scroll') {
+    const max = +$('#scrollUp').max; S.view.scrollUp = Math.max(0, Math.min(max, drag.start + (p.y - drag.startY))); requestDraw();
+  } else { Object.assign(drag, dropTarget(p.y)); canvas.style.cursor = 'grabbing'; requestDraw(); }
+});
+function endDrag(e) {
+  if (!drag) return;
+  const d = drag; drag = null; canvas.style.cursor = '';
+  if (d.mode === 'move' && d.moved && d.t != null) {
+    const [m] = S.messages.splice(d.idx, 1); S.messages.splice(d.t, 0, m);
+    renderMsgList(); changed(); note('Message moved to place #' + (d.t + 1) + '.');
+  } else if (d.mode === 'move' && !d.moved) {
+    document.querySelector('.tab[data-tab="messages"]').click();
+    const card = document.getElementById('card-' + d.idx);
+    if (card) { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 1200); }
+  } else if (d.mode === 'scroll') changed();
+  requestDraw();
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('wheel', e => {
+  if (playing) return; e.preventDefault();
+  const max = +$('#scrollUp').max; S.view.scrollUp = Math.max(0, Math.min(max, (+S.view.scrollUp || 0) - e.deltaY / 2)); changed();
+}, { passive: false });
+
+/* ---------- export: PNG ---------- */
+/* tiny ZIP writer (stored, no compression; PNGs are already compressed) */
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const d = new Date(), time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0, true); h.setUint16(8, 0, true);
+    h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true);
+    h.setUint32(18, size, true); h.setUint32(22, size, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), name, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0, true); c.setUint16(10, 0, true);
+    c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true); c.setUint32(20, size, true); c.setUint32(24, size, true);
+    c.setUint16(28, name.length, true); c.setUint16(30, 0, true); c.setUint16(32, 0, true); c.setUint16(34, 0, true); c.setUint16(36, 0, true);
+    c.setUint32(38, 0, true); c.setUint32(42, offset, true);
+    central.push(new Uint8Array(c.buffer), name);
+    offset += 30 + name.length + size;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cdSize, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+$('#btnZip').onclick = async () => {
+  if (playing) return;
+  const N = S.messages.length;
+  if (!N) return note('Add some messages first.', true);
+  // whole chat, screen by screen from the top; each next screen starts at the first message
+  // that was cut off (or not shown) at the bottom of the previous screen
+  playing = true; setBusy(true); note('Making pictures…');
+  const files = [], keepScroll = S.view.scrollUp;
+  try {
+    sizeCanvas();
+    let off = 0;
+    for (let page = 1; page <= 500; page++) {
+      const o = { offset: off, hits: [] };
+      render(ctx, o);
+      const blob = await canvasBlob();
+      files.push({ name: 'screen-' + String(page).padStart(3, '0') + '.' + extOf(blob), data: new Uint8Array(await blob.arrayBuffer()) });
+      note('Making picture ' + page + '…');
+      const shownOff = Math.min(off, o.maxOff);
+      if (shownOff >= o.maxOff) break;
+      const hs = o.hits.sort((x, y) => x.idx - y.idx), ci = hs.findIndex(h => h.y + h.h > o.clipBottom), cut = hs[ci], prev = hs[ci - 1];
+      // put the cut message near the top, with the message above it fully out of view (no sliver)
+      let next = cut ? shownOff + Math.max(cut.y - (o.chatTop + 12), prev ? prev.y + prev.h - o.chatTop : -Infinity) : o.maxOff;
+      if (next <= shownOff + 20) next = shownOff + (o.clipBottom - o.chatTop - 40);
+      off = Math.min(next, o.maxOff);
+    }
+    const zip = makeZip(files);
+    download(zip, 'chat-mockup-screens-' + stamp() + '.zip');
+    note(files.length + ' screen' + (files.length === 1 ? '' : 's') + ' saved in a ZIP to your Downloads folder (' + (zip.size / 1e6).toFixed(1) + ' MB).');
+  } catch (err) { note('Could not make the ZIP: ' + err.message, true); }
+  S.view.scrollUp = keepScroll; playing = false; setBusy(false); drawStatic();
+};
+$('#btnPng').onclick = () => {
+  drawStatic();
+  canvasBlob().then(b => {
+    if (!b) return note('Could not make the picture.', true);
+    const [w, h] = pxSize();
+    download(b, 'chat-mockup-' + stamp() + '.' + extOf(b));
+    note('Picture saved to your Downloads folder (' + extOf(b).toUpperCase() + ', ' + w + ' × ' + h + ', ' + (b.size / 1e6).toFixed(1) + ' MB).');
+  });
+};
+
+/* ---------- play and record ---------- */
+/* typing sound: short key clicks made with Web Audio (no sound files) */
+function setupAudio(record) {
+  if (!S.play.sound && !S.play.sendSound && !S.play.receiveSound) return null;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  const ac = new AC(); ac.resume();
+  const master = ac.createGain(); master.gain.value = Math.max(0, Math.min(100, +S.play.volume || 0)) / 100;
+  let dest = null;
+  if (record) { dest = ac.createMediaStreamDestination(); master.connect(dest); }
+  if (!record || S.play.hear) master.connect(ac.destination);
+  const len = Math.floor(ac.sampleRate * 0.05), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  return { ac, master, dest, buf };
+}
+function sendSound(A) {
+  if (!A || !S.play.sendSound) return;
+  const { ac, master, buf } = A, t = ac.currentTime;
+  const o = ac.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(980, t + 0.09);
+  const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.18);
+  const n = ac.createBufferSource(); n.buffer = buf; n.playbackRate.value = 0.6;
+  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+  const g2 = ac.createGain(); g2.gain.setValueAtTime(0.25, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  n.connect(hp); hp.connect(g2); g2.connect(master); n.start(t);
+}
+function receiveSound(A) {
+  if (!A || !S.play.receiveSound) return;
+  const { ac, master } = A, t = ac.currentTime;
+  [[880, 0], [1320, 0.11]].forEach(([f, d]) => {
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.28, t + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.28);
+    o.connect(g); g.connect(master); o.start(t + d); o.stop(t + d + 0.3);
+  });
+}
+function keyClick(A, ch) {
+  if (!A || !S.play.sound) return;
+  const { ac, master, buf } = A, t = ac.currentTime, space = ch === ' ';
+  const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = 0.9 + Math.random() * 0.25;
+  const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = space ? 1300 : 2500 + Math.random() * 900; bp.Q.value = 1.2;
+  const g = ac.createGain(); g.gain.setValueAtTime(space ? 0.9 : 0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+  src.connect(bp); bp.connect(g); g.connect(master); src.start(t);
+  const o = ac.createOscillator(); o.frequency.setValueAtTime(space ? 140 : 220 + Math.random() * 40, t);
+  const g2 = ac.createGain(); g2.gain.setValueAtTime(0.25, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+  o.connect(g2); g2.connect(master); o.start(t); o.stop(t + 0.05);
+}
+function pickMime(fmt, audio) {
+  const mp4 = audio ? ['video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4;codecs=avc1.4D0033,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4']
+                    : ['video/mp4;codecs=avc1.640033', 'video/mp4;codecs=avc1.4D0033', 'video/mp4;codecs=avc1', 'video/mp4'];
+  const webm = audio ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'] : ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  const list = fmt === 'webm' ? webm : fmt === 'mp4' ? mp4 : [...mp4, ...webm];
+  return list.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+}
+function setBusy(on, rec) {
+  ['#btnPng', '#btnZip', '#btnPlay', '#btnRec'].forEach(s => $(s).disabled = on);
+  $('#btnStop').disabled = !on;
+  document.querySelectorAll('.panel button, .panel input, .panel select, .panel textarea').forEach(e => e.disabled = on);
+  if (on) note(rec ? '<span class="rec-dot"></span>Recording… keep this window open and in front.' : 'Playing…');
+}
+/* human-like typing: uneven speed, pauses, typos that get deleted */
+const KB_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+function neighbor(ch) {
+  const low = ch.toLowerCase();
+  for (const row of KB_ROWS) {
+    const i = row.indexOf(low); if (i < 0) continue;
+    const opts = [row[i - 1], row[i + 1]].filter(Boolean);
+    const n = opts[Math.floor(Math.random() * opts.length)];
+    return ch === low ? n : n.toUpperCase();
+  }
+  return null;
+}
+async function typeHuman(text, st, A, sleep) {
+  const chars = [...text], base = 1000 / Math.max(1, +S.play.typeSpeed || 6), human = !!S.play.humanRhythm;
+  const rate = S.play.mistakes ? Math.max(0, +S.play.mistakeRate || 0) / 100 : 0;
+  const press = ch => { st.composerText += ch; st.kbPress = { ch, t: performance.now() }; keyClick(A, ch); };
+  const back = () => { st.composerText = [...st.composerText].slice(0, -1).join(''); st.kbPress = { ch: '\b', t: performance.now() }; keyClick(A, '\b'); };
+  const gap = ch => {
+    if (!human) return base;
+    let d = base * (0.55 + Math.random() * 0.9);
+    if (ch === ' ') d += base * 0.6 * Math.random();
+    if (/[.,!?;:]/.test(ch)) d += 250 + Math.random() * 350;
+    if (Math.random() < 0.05) d += 350 + Math.random() * 650;
+    return d;
+  };
+  if (human) await sleep(300 + Math.random() * 400);
+  for (let i = 0; i < chars.length; i++) {
+    if (cancelPlay) return;
+    const ch = chars[i];
+    const wrong = rate && /[a-z]/i.test(ch) && Math.random() < rate ? neighbor(ch) : null;
+    if (wrong) {
+      press(wrong); await sleep(gap(wrong));
+      let extra = 0;
+      while (extra < 2 && i + 1 + extra < chars.length && chars[i + 1 + extra] !== ' ' && Math.random() < 0.45) {
+        const c2 = chars[i + 1 + extra]; press(c2); await sleep(gap(c2)); extra++;
+      }
+      await sleep(250 + Math.random() * 400);
+      for (let k = 0; k <= extra; k++) { back(); await sleep(base * 0.6 + Math.random() * 80); }
+      await sleep(120 + Math.random() * 180);
+    }
+    press(ch); await sleep(gap(ch));
+  }
+}
+async function runPlayback(record) {
+  if (playing) return;
+  if (record && !window.MediaRecorder) return note('This browser cannot record video. Try Chrome or Edge.', true);
+  const total = S.messages.length;
+  const start = Math.max(0, Math.min(total, Math.floor(+S.play.startShown || 0)));
+  const st = { count: start, appear: {}, typing: false, composerText: '', subtitle: S.header.subtitle, smooth: { cur: null }, blink: true, kb: 0, kbTarget: 0, kbPress: null };
+  playing = true; cancelPlay = false; setBusy(true, record);
+  sizeCanvas();
+  const loop = () => {
+    if (!playing) return; sizeCanvas();
+    st.kb += (st.kbTarget - st.kb) * 0.2; if (Math.abs(st.kbTarget - st.kb) < 0.005) st.kb = st.kbTarget;
+    render(ctx, st); requestAnimationFrame(loop);
+  };
+  loop();
+  let rec = null, chunks = [], mime = '';
+  const A = setupAudio(record);
+  if (record) {
+    mime = pickMime(S.play.format, !!(A && A.dest));
+    try {
+      const stream = canvas.captureStream(30);
+      if (A && A.dest) A.dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+      rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8e6 } : { videoBitsPerSecond: 8e6 });
+      mime = rec.mimeType || mime;
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.start(250);
+    } catch (e) { playing = false; setBusy(false); if (A) A.ac.close(); return note('Recording could not start: ' + e.message + '. Try Export → Video file → WebM.', true); }
+  }
+  const sp = +S.play.speed || 1;
+  const sleep = ms => new Promise(r => setTimeout(r, ms / sp));
+  await sleep(800);
+  for (let i = start; i < total && !cancelPlay; i++) {
+    const m = S.messages[i];
+    const wait = m.wait === undefined || m.wait === '' || !isFinite(+m.wait) ? 0.8 : +m.wait;
+    await sleep(wait * 1000);
+    if (cancelPlay) break;
+    if (m.type === 'text' && m.side === 'out' && S.play.typeOut) {
+      if (S.play.keyboard && st.kbTarget !== 1) { st.kbTarget = 1; await sleep(450); }
+      await typeHuman(m.text || '', st, A, sleep);
+      await sleep(300); st.composerText = ''; st.kbPress = null;
+      if (!S.play.kbStay) st.kbTarget = 0;
+    } else if (isBubble(m) && m.side !== 'out' && m.type !== 'deleted' && S.play.typing) {
+      st.typing = true; st.subtitle = S.play.typingText || S.header.subtitle;
+      await sleep(Math.max(900, Math.min(2600, (m.text || '').length * 55)));
+      st.typing = false; st.subtitle = S.header.subtitle;
+    }
+    st.appear[i] = performance.now(); st.count = i + 1;
+    if (isBubble(m)) { if (m.side === 'out') sendSound(A); else receiveSound(A); }
+  }
+  if (!cancelPlay) await sleep((+S.play.endHold || 0) * 1000 * sp);
+  if (rec) {
+    await new Promise(r => { rec.onstop = r; rec.stop(); });
+    rec.stream.getTracks().forEach(t => t.stop());
+  }
+  if (A) A.ac.close();
+  playing = false; setBusy(false);
+  drawStatic();
+  if (rec) {
+    const blob = new Blob(chunks, { type: mime || 'video/webm' });
+    if (!blob.size) return note('The recording came out empty. Try Export → Video file → WebM.', true);
+    const ext = /mp4/.test(mime) ? 'mp4' : 'webm';
+    download(blob, 'chat-mockup-' + stamp() + '.' + ext);
+    note('Video saved to your Downloads folder (' + ext.toUpperCase() + ', ' + (blob.size / 1e6).toFixed(1) + ' MB).');
+  } else note(cancelPlay ? 'Stopped.' : 'Done.');
+}
+$('#btnPlay').onclick = () => runPlayback(false);
+$('#btnRec').onclick = () => runPlayback(true);
+$('#btnStop').onclick = () => { cancelPlay = true; };
+
+/* ---------- project file ---------- */
+$('#projSave').onclick = () => { download(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), 'chat-mockup-project-' + stamp() + '.json'); note('Project saved to your Downloads folder.'); };
+$('#projLoad').onclick = () => { const f = $('#projFile'); f.value = ''; f.click(); };
+$('#projFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const data = JSON.parse(await f.text()); S = merge(defaults(), data); if (!Array.isArray(S.messages)) S.messages = []; buildAllForms(); changed(); note('Project opened.'); }
+  catch (err) { note('That file is not a Chat Mockup Studio project.', true); }
+};
+$('#projReset').onclick = () => {
+  if (!confirm('Start over? This clears all your messages and settings in this browser. Saved project files are not touched.')) return;
+  S = defaults(); buildAllForms(); changed(); note('Started over.');
+};
+
+/* ---------- start ---------- */
+buildAllForms();
+drawStatic();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(requestDraw);
+</script>
+</body>
+</html>
